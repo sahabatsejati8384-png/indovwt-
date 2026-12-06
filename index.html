@@ -240,7 +240,7 @@ function btn(t,f){var b=document.createElement("button");b.className="sm";b.text
 function render(){
   const r=role(me),ul=$("pl");$("stx").textContent=r?"★":"☆";
   $("ro").textContent=r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
-  $("ob").style.display=r==="op"?"none":"";$("oc").style.display=r==="op"?"none":"";
+  $("ob").style.display=mainOp(me)?"none":"";$("oc").style.display=mainOp(me)?"none":"";$("ob").textContent=r==="op"?"Jadi operator utama":"Jadi operator";
   $("cnr").style.display=r==="op"?"flex":"none";
   if(document.activeElement!==$("cnm"))$("cnm").value=cname();
   const md=$("md");md.style.display=r?"":"none";
@@ -261,7 +261,7 @@ function render(){
       ac.appendChild(btn(ctl["c_mute_"+id]?"Suarakan":"Bisukan",function(){cw("c_mute_"+id,ctl["c_mute_"+id]?null:{t:Date.now()})}));
       ac.appendChild(btn("Keluarkan",function(){cw("c_kick_"+id,{t:Date.now(),n:(v&&v.n)||"Anonim"})}));
       if(r==="op"){
-        ac.appendChild(btn(rl?"Cabut mod":"Jadi mod",function(){cw("c_mod_"+id,rl?null:{t:Date.now()})}));
+        ac.appendChild(btn(rl?"Cabut mod":"Jadi mod",function(){cw("c_mod_"+id,rl?null:{t:Date.now()});log((rl?"Mencabut moderator ":"Menjadikan moderator ")+((v&&v.n)||"Anonim"))}));
         ac.appendChild(btn2("Jadi operator",function(){
           cw("c_opx_"+id,{t:Date.now(),n:(v&&v.n)||"Anonim"});
           if(rl)cw("c_mod_"+id,null);
@@ -269,7 +269,7 @@ function render(){
         }));
       }
       li.appendChild(ac);
-    }else if(r==="op"&&id!==me&&rl==="op"&&!mainOp(id)&&mainOp(me)){
+    }else if(r==="op"&&id!==me&&rl==="op"&&!mainOp(id)){
       const ac=document.createElement("div");ac.className="acts";
       ac.appendChild(btn2("Cabut operator",function(){
         cw("c_opx_"+id,null);log("Mencabut operator "+((v&&v.n)||"Anonim"));

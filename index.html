@@ -102,6 +102,7 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <div class="row"><input class="inp" id="oc" placeholder="Kode operator" maxlength="20" autocomplete="off"><button class="sm" id="ob">Jadi operator</button></div>
   <div class="sub" id="ro" style="margin:8px 0 0"></div>
   <button class="sm" id="md" style="display:none;margin-top:8px"></button>
+  <button class="sm" id="lk" style="display:none;margin-top:8px"></button>
   <div class="row" id="cnr" style="display:none;margin-top:8px"><input class="inp" id="cnm" placeholder="Nama chanel (kosong = hapus)" maxlength="20" autocomplete="off"><button class="sm" id="cnb">Simpan nama</button></div>
   <div class="sub" id="kc" style="margin:10px 0 0;display:none"></div>
   <ul class="pl" id="kl"></ul>
@@ -210,9 +211,12 @@ paintMe();
 $("pf").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=56;var x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,56,56);photo=c.toDataURL("image/jpeg",.6);try{localStorage.setItem("indovwt_ph",photo)}catch(e){}paintMe();announce()};im.src=rd.result};rd.readAsDataURL(f);this.value=""};$("pin").onchange=function(){join()};
 function role(id){return (ctl.c_op&&ctl.c_op.id===id)||ctl["c_opx_"+id]?"op":(ctl["c_mod_"+id]?"mod":"")}
 function mainOp(id){return !!(ctl.c_op&&ctl.c_op.id===id)}
+function locked(){return !!ctl.c_lock}
+function allowedIn(id){return !!role(id)||!!ctl["c_ok_"+id]}
 function modeOps(){return !!(ctl.c_mode&&ctl.c_mode.v==="ops")}
 function talkBlock(){
   if(kicked)return"⛔ Anda dikeluarkan dari chanel ini";
+  if(locked()&&!allowedIn(me))return"🔒 Chanel dikunci operator. Tunggu diizinkan";
   if(ctl["c_mute_"+me])return"🔇 Anda dibisukan oleh operator";
   if(modeOps()&&!role(me))return"📡 Mode siaran: hanya operator/moderator yang bisa bicara";
   return"";
@@ -246,10 +250,16 @@ function render(){
   const md=$("md");md.style.display=r?"":"none";
   md.textContent=modeOps()?"📡 Mode siaran: AKTIF (ketuk untuk matikan)":"📡 Mode siaran: nonaktif (ketuk untuk aktifkan)";
   md.onclick=function(){cw("c_mode",{v:modeOps()?"off":"ops"})};
+  const lk=$("lk");lk.style.display=r==="op"?"":"none";
+  lk.textContent=locked()?"🔒 Chanel terkunci (ketuk untuk buka)":"🔓 Chanel terbuka (ketuk untuk kunci)";
+  lk.onclick=function(){
+    if(locked()){cw("c_lock",null);Object.keys(ctl).forEach(function(x){if(x.indexOf("c_ok_")===0)cw(x,null)});log("Chanel dibuka")}
+    else{peers.forEach(function(pv,pk){var pid=pk.slice(2);if(pid!==me)cw("c_ok_"+pid,{t:Date.now()})});cw("c_lock",{t:Date.now()});log("Chanel dikunci")}
+  };
   ul.innerHTML="";$("pc").textContent="Pengguna di chanel ("+peers.size+")";
   peers.forEach(function(v,k){
     const id=k.slice(2),rl=role(id),li=document.createElement("li"),n=document.createElement("span");
-    n.className="nm";n.textContent=((v&&v.n)||"Anonim")+(id===me?" (Anda)":"")+(ctl["c_mute_"+id]?" 🔇":"");
+    n.className="nm";n.textContent=((v&&v.n)||"Anonim")+(id===me?" (Anda)":"")+(ctl["c_mute_"+id]?" 🔇":"")+(locked()&&!allowedIn(id)?" 🔒":"");
     const lc=document.createElement("span");lc.className="lc";lc.textContent="CH "+String(ch).padStart(2,"0")+" · "+(rl==="op"?"Operator":rl==="mod"?"Moderator":"Anggota");
     const bd=document.createElement("div");bd.className="bd";bd.appendChild(n);bd.appendChild(lc);
     const av=document.createElement("span");av.className="av";
@@ -258,6 +268,7 @@ function render(){
     li.appendChild(av);li.appendChild(bd);
     if(r&&id!==me&&rl!=="op"&&(r==="op"||!rl)){
       const ac=document.createElement("div");ac.className="acts";
+      if(locked()&&!allowedIn(id))ac.appendChild(btn("Izinkan masuk",function(){cw("c_ok_"+id,{t:Date.now()});log("Mengizinkan "+((v&&v.n)||"Anonim")+" masuk")}));
       ac.appendChild(btn(ctl["c_mute_"+id]?"Suarakan":"Bisukan",function(){cw("c_mute_"+id,ctl["c_mute_"+id]?null:{t:Date.now()})}));
       ac.appendChild(btn("Keluarkan",function(){cw("c_kick_"+id,{t:Date.now(),n:(v&&v.n)||"Anonim"})}));
       if(r==="op"){
@@ -388,7 +399,7 @@ function next(){
 }
 function incoming(s){
   const v=s.val();
-  if(ctl["c_mute_"+v.f]||(modeOps()&&!role(v.f)))return;
+  if(ctl["c_mute_"+v.f]||(modeOps()&&!role(v.f))||(locked()&&(!allowedIn(v.f)||!allowedIn(me))))return;
   log("Pesan masuk dari "+(v.n||"Anonim"));notifyIn(v.n||"Anonim");
   q.push(s);next();
 }

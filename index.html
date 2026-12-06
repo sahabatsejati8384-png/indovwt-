@@ -84,7 +84,7 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <label class="srow">Bunyi bip <input type="checkbox" id="s_bip"></label>
   <label class="srow">Getar saat pesan masuk <input type="checkbox" id="s_vib"></label>
   <label class="srow">Mode bicara <select class="sm" id="s_ptt"><option value="hold">Tahan</option><option value="tap">Ketuk (on/off)</option></select></label>
-  <label class="srow">Batas rekaman <select class="sm" id="s_lim"><option value="10">10 detik</option><option value="20">20 detik</option><option value="30">30 detik</option></select></label>
+  <label class="srow">Batas rekaman <select class="sm" id="s_lim"><option value="10">10 detik</option><option value="20">20 detik</option><option value="30">30 detik</option><option value="60">1 menit</option><option value="120">2 menit</option><option value="180">3 menit</option><option value="240">4 menit</option><option value="300">5 menit</option><option value="0">Tanpa batas (maks 30 menit)</option></select></label>
   <label class="srow">Tema <select class="sm" id="s_th"><option value="auto">Otomatis</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
   <label class="srow">Tetap aktif di latar belakang <input type="checkbox" id="s_bg"></label>
   <div class="sub" style="margin:0 0 4px;font-size:12px">Menjaga layar tetap menyala &amp; koneksi hidup saat aplikasi diminimalkan. Jika layar dikunci, sebagian HP tetap bisa menghentikan browser: pasang aplikasi ke layar utama &amp; matikan penghemat baterai untuk browser.</div>
@@ -372,16 +372,19 @@ function b64(buf){var s="",u=new Uint8Array(buf);for(var i=0;i<u.length;i+=8192)
 function play(b64s,mime,r,fq){
   var bin=atob(b64s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   var a=new Audio(URL.createObjectURL(new Blob([u],{type:mime})));a.volume=SET.vol;
-  a.onended=function(){beep(1200,90);st("Siap.");if(r)remove(r).catch(function(){});if(fq){busy=false;next()}};
+  a.onended=function(){lastEndT=Date.now();if(!fq||!q.length)beep(1200,90);st("Siap.");if(r)remove(r).catch(function(){});if(fq){busy=false;next()}};
   a.play().catch(function(){st("Ketuk layar, lalu tekan Ulang.");if(r)remove(r).catch(function(){});if(fq)busy=false});
 }
+var lastF=null,lastEndT=0;
 function next(){
   if(busy||!q.length)return;
   busy=true;
   const s=q.shift(),v=s.val();
   last={b:v.d,m:v.m||"audio/webm"};$("rp").disabled=false;
-  st("📢 "+(v.n||"Anonim")+" berbicara…");beep(900,90);if(SET.vib&&navigator.vibrate)navigator.vibrate(120);
-  setTimeout(function(){play(v.d,v.m||"audio/webm",s.ref,true)},120);
+  const cont=v.f===lastF&&Date.now()-lastEndT<3000;lastF=v.f;
+  st("📢 "+(v.n||"Anonim")+" berbicara…");
+  if(!cont){beep(900,90);if(SET.vib&&navigator.vibrate)navigator.vibrate(120)}
+  setTimeout(function(){play(v.d,v.m||"audio/webm",s.ref,true)},cont?0:120);
 }
 function incoming(s){
   const v=s.val();
@@ -393,7 +396,7 @@ $("rp").onclick=function(){if(last&&!busy){st("🔁 Memutar ulang…");play(last
 async function send(blob){
   const all=b64(await blob.arrayBuffer());
   if(!db||!online){log("Uji lokal: memutar rekaman sendiri");play(all,blob.type);return}
-  if(all.length>190000){log("Rekaman terlalu panjang");st("Siap.");return}
+  if(all.length>800000){log("Rekaman terlalu panjang");st("Siap.");return}
   st("Mengirim…");
   try{
     const r=push(ref(db,"kanal/"+room));
@@ -403,20 +406,35 @@ async function send(blob){
   }catch(e){log("Gagal mengirim")}
   st("Siap.");
 }
+var talking=false,segT=null,SEG=8;
+function newSeg(mt){
+  var r=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:12000}:{audioBitsPerSecond:12000}),ck=[];
+  r.ondataavailable=function(e){if(e.data.size)ck.push(e.data)};
+  r.onstop=function(){
+    clearTimeout(segT);
+    var b=new Blob(ck,{type:r.mimeType||mt||"audio/webm"});if(b.size>200)send(b);
+    if(talking&&!kicked){try{newSeg(mt)}catch(e){rec=null;talking=false;$("ptt").classList.remove("tx");st("Siap.")}}
+    else{rec=null;talking=false;$("ptt").classList.remove("tx")}
+  };
+  rec=r;r.start();
+  segT=setTimeout(function(){if(r.state==="recording")r.stop()},SEG*1000);
+}
 async function start(){
   if(rec)return;
   const why=talkBlock();if(why){st(why);return}
   try{
     if(!stream)stream=await navigator.mediaDevices.getUserMedia({audio:true});
     var mt=["audio/webm;codecs=opus","audio/mp4","audio/webm"].filter(function(t){return window.MediaRecorder&&MediaRecorder.isTypeSupported(t)})[0];
-    rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:12000}:{audioBitsPerSecond:12000});chunks=[];
-    rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
-    rec.onstop=function(){var t=rec.mimeType||mt||"audio/webm";rec=null;var b=new Blob(chunks,{type:t});if(b.size>200)send(b)};
-    rec.start();$("ptt").classList.add("tx");beep(1000,60);st("🔴 Berbicara…");
-    limitT=setTimeout(stop,SET.lim*1000);
-  }catch(e){rec=null;st("Izin mikrofon dibutuhkan.")}
+    talking=true;newSeg(mt);
+    $("ptt").classList.add("tx");beep(1000,60);st("🔴 Berbicara…");
+    limitT=setTimeout(stop,(SET.lim>0?SET.lim:1800)*1000);
+  }catch(e){rec=null;talking=false;st("Izin mikrofon dibutuhkan.")}
 }
-function stop(){clearTimeout(limitT);if(rec&&rec.state==="recording"){rec.stop();$("ptt").classList.remove("tx")}}
+function stop(){
+  clearTimeout(limitT);talking=false;
+  if(rec&&rec.state==="recording")rec.stop();
+  else if(!rec)$("ptt").classList.remove("tx");
+}
 var p=$("ptt");
 p.addEventListener("pointerdown",function(e){e.preventDefault();if(SET.ptt==="tap"){if(rec)stop();else start()}else start()});
 ["pointerup","pointerleave","pointercancel"].forEach(function(ev){p.addEventListener(ev,function(){if(SET.ptt!=="tap")stop()})});

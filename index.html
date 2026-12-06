@@ -161,7 +161,7 @@ async function join(){
   if(off){st("⏻ Perangkat dimatikan");return}
   if(!db)return;
   const pv=$("pin").value.trim();
-  room=staf?"staf":ch+(pv?"_"+await hashPin(pv):"");
+  room=staf?"0_staf":ch+(pv?"_"+await hashPin(pv):"");
   if(tok!==joinTok)return;
   const base=ref(db,"kanal/"+room),seen=new Set();
   try{

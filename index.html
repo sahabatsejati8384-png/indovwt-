@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indovwt – Walkie Talkie</title>
+<style>
+:root{--bg:#f1efe8;--card:#fff;--tx:#1d1d1b;--mut:#6b6a63;--ac:#c8102e;--ok:#1d9e75;--bd:#d8d5ca;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a18;--card:#262624;--tx:#f1efe8;--mut:#a09f97;--bd:#3a3a37}}
+:root[data-theme="dark"]{--bg:#1a1a18;--card:#262624;--tx:#f1efe8;--mut:#a09f97;--bd:#3a3a37}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px}
+h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;width:100%;max-width:380px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ch{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.btn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;font-size:22px;width:52px;height:52px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}
+.dot.on{background:var(--ok)}
+#ptt{width:190px;height:190px;border-radius:50%;border:6px solid var(--bd);background:var(--ac);color:#fff;font-size:18px;font-weight:700;margin:14px 0;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s}
+#ptt.tx{transform:scale(.94);border-color:#ffb3bd;box-shadow:0 0 0 12px rgba(200,16,46,.25)}
+#ptt:disabled{opacity:.5}
+#st{min-height:22px;font-size:14px;text-align:center}
+#log{font-size:13px;color:var(--mut);max-height:120px;overflow:auto;margin:0;padding-left:16px}
+</style>
+</head>
+<body>
+<h1>📻 INDOVWT</h1>
+<div class="sub">Walkie talkie antar perangkat</div>
+
+<div class="card">
+  <div class="row">
+    <button class="btn" id="dn" aria-label="Kanal turun">−</button>
+    <div><div class="ch" id="ch">1</div><div class="sub" style="text-align:center;margin:0">KANAL</div></div>
+    <button class="btn" id="up" aria-label="Kanal naik">+</button>
+  </div>
+  <div class="sub" style="text-align:center;margin:10px 0 0"><span class="dot" id="dot"></span><span id="cn">Menghubungkan…</span></div>
+</div>
+
+<div class="card" style="display:flex;flex-direction:column;align-items:center">
+  <button id="ptt" disabled>TAHAN<br>UNTUK BICARA</button>
+  <div id="st">Siap.</div>
+</div>
+
+<div class="card"><ul id="log"><li>Belum ada aktivitas.</li></ul></div>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getDatabase,ref,push,set,remove,get,onChildAdded,onChildRemoved,onValue,onDisconnect} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+const firebaseConfig={
+  apiKey:"AIzaSyBsr4qpA2AUOu0L5y9GGktsv0mnUiV0wSI",
+  authDomain:"indovwt-12ae8.firebaseapp.com",
+  databaseURL:"https://indovwt-12ae8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"indovwt-12ae8",
+  storageBucket:"indovwt-12ae8.firebasestorage.app",
+  messagingSenderId:"910140239903",
+  appId:"1:910140239903:web:29ffff5143a9e0eebbe52a"
+};
+let db=null;
+try{db=getDatabase(initializeApp(firebaseConfig))}catch(e){}
+
+const $=i=>document.getElementById(i);
+const me=Math.random().toString(36).slice(2,10);
+let ch=1,rec=null,chunks=[],stream=null,online=false,peers=new Set(),unsubs=[],myPresence=null,joinTok=0,limitT=null;
+
+function st(t){$("st").textContent=t}
+function log(t){var l=$("log");if(l.children.length===1&&l.firstChild.textContent==="Belum ada aktivitas.")l.innerHTML="";var li=document.createElement("li");li.textContent=new Date().toLocaleTimeString("id-ID")+" – "+t;l.insertBefore(li,l.firstChild);while(l.children.length>20)l.removeChild(l.lastChild)}
+function beep(f,d){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},d)}catch(e){}}
+function setCn(){
+  $("dot").className="dot"+(online?" on":"");
+  $("cn").textContent=online?("Terhubung · "+peers.size+" perangkat di kanal"):(db?"Menyambung…":"Mode lokal (uji rekam & putar)");
+  $("ptt").disabled=false;
+}
+
+function announce(){
+  if(!db||!online)return;
+  const r=ref(db,"kanal/"+ch+"/p_"+me);
+  set(r,{t:Date.now(),d:"p"}).catch(function(){});
+  onDisconnect(r).remove();
+  myPresence=r;
+}
+
+async function join(){
+  const tok=++joinTok;
+  unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];
+  if(myPresence){const old=myPresence;myPresence=null;try{onDisconnect(old).cancel();remove(old)}catch(e){}}
+  peers=new Set();setCn();
+  if(!db)return;
+  const base=ref(db,"kanal/"+ch),seen=new Set();
+  try{
+    const snap=await get(base);
+    if(tok!==joinTok)return;
+    const now=Date.now();
+    snap.forEach(function(c){
+      seen.add(c.key);
+      const v=c.val();
+      if(c.key.indexOf("p_")!==0&&v&&v.t<now-60000)remove(c.ref).catch(function(){});
+    });
+  }catch(e){}
+  if(tok!==joinTok)return;
+  unsubs.push(onChildAdded(base,function(s){
+    const k=s.key,v=s.val();
+    if(k.indexOf("p_")===0){peers.add(k);setCn();return}
+    if(seen.has(k)||!v||v.f===me)return;
+    seen.add(k);incoming(s);
+  }));
+  unsubs.push(onChildRemoved(base,function(s){
+    if(s.key.indexOf("p_")===0){peers.delete(s.key);setCn()}
+  }));
+  announce();
+}
+function chg(d){ch=Math.min(99,Math.max(1,ch+d));$("ch").textContent=ch;join()}
+$("up").onclick=function(){chg(1)};$("dn").onclick=function(){chg(-1)};
+
+function b64(buf){var s="",u=new Uint8Array(buf);for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function play(b64s,mime,r){
+  var bin=atob(b64s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  var a=new Audio(URL.createObjectURL(new Blob([u],{type:mime})));
+  a.onended=function(){beep(1200,90);st("Siap.");if(r)remove(r).catch(function(){})};
+  a.play().catch(function(){st("Ketuk layar, lalu minta kirim ulang.")});
+}
+function incoming(s){
+  const v=s.val();
+  st("📢 Menerima suara…");beep(900,90);log("Pesan suara masuk");
+  setTimeout(function(){play(v.d,v.m||"audio/webm",s.ref)},120);
+}
+async function send(blob){
+  const all=b64(await blob.arrayBuffer());
+  if(!db||!online){log("Uji lokal: memutar rekaman sendiri");play(all,blob.type);return}
+  if(all.length>190000){log("Rekaman terlalu panjang");st("Siap.");return}
+  st("Mengirim…");
+  try{
+    const r=push(ref(db,"kanal/"+ch));
+    await set(r,{t:Date.now(),d:all,m:blob.type,f:me});
+    log("Terkirim");
+    setTimeout(function(){remove(r).catch(function(){})},30000);
+  }catch(e){log("Gagal mengirim")}
+  st("Siap.");
+}
+async function start(){
+  if(rec)return;
+  try{
+    if(!stream)stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    var mt=["audio/webm;codecs=opus","audio/mp4","audio/webm"].filter(function(t){return window.MediaRecorder&&MediaRecorder.isTypeSupported(t)})[0];
+    rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:12000}:{audioBitsPerSecond:12000});chunks=[];
+    rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){var t=rec.mimeType||mt||"audio/webm";rec=null;var b=new Blob(chunks,{type:t});if(b.size>200)send(b)};
+    rec.start();$("ptt").classList.add("tx");beep(1000,60);st("🔴 Berbicara…");
+    limitT=setTimeout(stop,30000);
+  }catch(e){rec=null;st("Izin mikrofon dibutuhkan.")}
+}
+function stop(){clearTimeout(limitT);if(rec&&rec.state==="recording"){rec.stop();$("ptt").classList.remove("tx")}}
+var p=$("ptt");
+p.addEventListener("pointerdown",function(e){e.preventDefault();start()});
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){p.addEventListener(ev,stop)});
+p.addEventListener("contextmenu",function(e){e.preventDefault()});
+
+setCn();
+if(db){
+  onValue(ref(db,".info/connected"),function(s){online=!!s.val();if(online)announce();setCn()});
+}
+join();
+</script>
+</body>
+</html>

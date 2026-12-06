@@ -37,14 +37,33 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.srow input[type=range]{width:55%}
 #st{min-height:16px}
 #log{font-size:13px;color:var(--mut);max-height:120px;overflow:auto;margin:0;padding-left:16px}
+
+.top{border-radius:14px 14px 0 0;gap:10px}.top .who{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.top .hav{width:44px;height:44px;border-radius:4px;background:#555;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px;flex:none}.top .hav img{width:100%;height:100%;object-fit:cover}
+.top .hn{font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.top .hs2{font-size:11px;letter-spacing:.8px;color:#d0d0d0;text-transform:uppercase;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel{background:linear-gradient(#8a8a8a,#6a6a6a);border:2px solid #2a2a2a;border-radius:10px;padding:8px}
+.phd{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:#fff;font-size:13px;padding:0 2px 6px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.panel .pl{margin:0;max-height:300px;min-height:120px;overflow:auto;font-size:14px}
+.panel .pl li{background:#fff;color:#111;border:0;border-bottom:1px solid #bbb;padding:0;gap:0;align-items:stretch;flex-wrap:wrap}
+.panel .pl .av{width:54px;height:54px;border-radius:0;border:0;background:#2a8fcf;color:#fff;font-size:26px;position:relative}
+.panel .pl .bd{flex:1;min-width:0;padding:6px 10px;display:flex;flex-direction:column;justify-content:center}
+.panel .pl .nm{display:block;font-size:20px;line-height:1.15;color:#111}.panel .pl .lc{font-size:12px;color:#555;letter-spacing:.5px;text-transform:uppercase}
+.panel .pl .acts{display:flex;gap:6px;flex-wrap:wrap;width:100%;padding:0 8px 8px;background:#fff}
+.panel .pl .st2{position:absolute;right:2px;bottom:0;font-size:16px;color:#f5b301;text-shadow:0 0 2px #000}
+.panel .pl li.empty{padding:14px;color:#666;font-size:14px;display:block}
+.lcd.mini{margin-top:10px;padding:6px 10px}.lcd.mini .chn{font-size:30px}.lcd.mini .chl{font-size:14px}.lcd.mini .usr{font-size:16px}
+#ptt{margin-top:12px;border-radius:40px;height:92px;background:linear-gradient(#0c4a14,#06260a);border:2px solid #02150a;color:#9aa89c;text-shadow:0 1px 0 #000}
+#ptt.tx{color:#fff}
 </style>
 </head>
 <body>
-<div class="top"><div><b>IndoVWT</b><small>VIRTUAL WALKIE TALKIE</small></div><label class="tg" title="Daya"><input type="checkbox" id="pw" checked><span></span></label></div>
+<div class="top"><div class="who"><span class="hav" id="hav">👤</span><div style="min-width:0"><span class="hn" id="hnm">Anonim</span><span class="hs2" id="hsub">IndoVWT</span></div></div><label class="tg" title="Daya"><input type="checkbox" id="pw" checked><span></span></label></div>
 <div class="dev">
-  <div class="lcd" id="lcd">
+  <div class="panel"><button class="phd" id="phd" type="button"><span id="pc">Pengguna di chanel (0)</span><span id="phc">▾</span></button><ul class="pl" id="pl"></ul></div>
+  <div class="lcd mini" id="lcd">
     <div class="lr"><span id="stx">☆</span><span class="sig" id="sig"><i></i><i></i><i></i><i></i></span></div>
     <div class="lr" style="align-items:flex-end"><div><span class="chl">CH</span><span class="chn" id="ch">01</span></div><div class="usr">👤 <b id="pcnt">00</b></div></div>
+    <div class="lt" id="cnl" style="font-weight:700"></div>
     <div class="lt" id="st">Siap.</div>
     <div class="lt"><span class="dot" id="dot"></span><span id="cn">Menghubungkan…</span></div>
   </div>
@@ -67,11 +86,14 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <label class="srow">Mode bicara <select class="sm" id="s_ptt"><option value="hold">Tahan</option><option value="tap">Ketuk (on/off)</option></select></label>
   <label class="srow">Batas rekaman <select class="sm" id="s_lim"><option value="10">10 detik</option><option value="20">20 detik</option><option value="30">30 detik</option></select></label>
   <label class="srow">Tema <select class="sm" id="s_th"><option value="auto">Otomatis</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
+  <label class="srow">Tetap aktif di latar belakang <input type="checkbox" id="s_bg"></label>
+  <div class="sub" style="margin:0 0 4px;font-size:12px">Menjaga layar tetap menyala &amp; koneksi hidup saat aplikasi diminimalkan. Jika layar dikunci, sebagian HP tetap bisa menghentikan browser: pasang aplikasi ke layar utama &amp; matikan penghemat baterai untuk browser.</div>
   <label class="srow">Tampilkan riwayat <input type="checkbox" id="s_lg"></label>
   <div class="srow" style="flex-direction:column;align-items:flex-start"><span>Hubungi developer</span>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="sm" style="text-decoration:none" href="mailto:ridwanadib28@gmail.com">✉️ Email</a><a class="sm" style="text-decoration:none" href="https://wa.me/6282391711233" target="_blank" rel="noopener">💬 WhatsApp</a></div>
     <span class="sub" style="margin:0">ridwanadib28@gmail.com · 0823-9171-1233</span></div>
   <button class="sm" id="s_rs" style="margin-top:8px">Atur ulang pengaturan</button>
+  <div class="sub" style="margin:12px 0 0;text-align:center">Created by Ridwan, S.Pd.I</div>
 </div>
 
 </div>
@@ -80,8 +102,7 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <div class="row"><input class="inp" id="oc" placeholder="Kode operator" maxlength="20" autocomplete="off"><button class="sm" id="ob">Jadi operator</button></div>
   <div class="sub" id="ro" style="margin:8px 0 0"></div>
   <button class="sm" id="md" style="display:none;margin-top:8px"></button>
-  <div class="sub" id="pc" style="margin:10px 0 0"></div>
-  <ul class="pl" id="pl"></ul>
+  <div class="row" id="cnr" style="display:none;margin-top:8px"><input class="inp" id="cnm" placeholder="Nama chanel (kosong = hapus)" maxlength="20" autocomplete="off"><button class="sm" id="cnb">Simpan nama</button></div>
   <div class="sub" id="kc" style="margin:10px 0 0;display:none"></div>
   <ul class="pl" id="kl"></ul>
 </div>
@@ -108,13 +129,13 @@ const $=i=>document.getElementById(i);
 const me=(function(){var r=Math.random().toString(36).slice(2,10);try{var x=localStorage.getItem("indovwt_id");if(!x){x=r;localStorage.setItem("indovwt_id",x)}return x}catch(e){return r}})();
 let ch=1,room="1",ctl={},kicked=false,q=[],busy=false,last=null,rec=null,chunks=[],stream=null,online=false,peers=new Map(),unsubs=[],myPresence=null,joinTok=0,limitT=null;
 
-var SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true};
+var SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true,bg:false};
 try{Object.assign(SET,JSON.parse(localStorage.getItem("indovwt_set")||"{}"))}catch(e){}
 var off=false,scanT=null;
 function st(t){$("st").textContent=t}
 function log(t){var l=$("log");if(l.children.length===1&&l.firstChild.textContent==="Belum ada aktivitas.")l.innerHTML="";var li=document.createElement("li");li.textContent=new Date().toLocaleTimeString("id-ID")+" – "+t;l.insertBefore(li,l.firstChild);while(l.children.length>20)l.removeChild(l.lastChild)}
 function beep(f,d){if(!SET.bip)return;try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},d)}catch(e){}}
-function setCn(){
+function setCn(){try{hdr()}catch(e){}
   var lock=$("pin").value.trim()?"🔒 ":"";
   $("dot").className="dot"+(online?" on":"");
   $("cn").textContent=online?(lock+"Terhubung · "+peers.size+" perangkat di chanel"):(db?"Menyambung…":"Mode lokal (uji rekam & putar)");
@@ -169,10 +190,20 @@ async function join(){
   announce();
 }
 async function hashPin(x){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("indovwt:"+x));return Array.from(new Uint8Array(b)).slice(0,6).map(function(v){return v.toString(16).padStart(2,"0")}).join("")}catch(e){let h=5381;for(const c of x)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)}}
+function cname(){return ctl.c_name&&typeof ctl.c_name.v==="string"?ctl.c_name.v.slice(0,20):""}
+function hdr(){
+  var h=$("hnm");if(!h)return;h.textContent=nm();
+  var st=off?"Perangkat mati":(online?"Terhubung":"Menyambung…");
+  $("cnl").textContent=cname()?"📻 "+cname():"";
+  $("hsub").textContent="CH "+String(ch).padStart(2,"0")+(cname()?" "+cname():"")+" · "+st+(modeOps()?" · Siaran":"");
+  var a=$("hav");a.innerHTML="";
+  if(photo){var i=document.createElement("img");i.src=photo;a.appendChild(i)}else a.textContent="👤";
+}
 function nm(){return($("nm").value.trim()||"Anonim").slice(0,16)}
 function sv(){try{localStorage.setItem("indovwt_nm",$("nm").value)}catch(e){}}
 try{$("nm").value=localStorage.getItem("indovwt_nm")||""}catch(e){}
-$("nm").onchange=function(){sv();announce()};
+$("nm").onchange=function(){sv();announce();hdr()};
+$("phd").onclick=function(){var l=$("pl"),h=l.style.display==="none";l.style.display=h?"":"none";$("phc").textContent=h?"▾":"▸"};
 var photo="";try{photo=localStorage.getItem("indovwt_ph")||""}catch(e){}
 function paintMe(){var l=$("avl"),o=l.querySelector("img");if(o)o.remove();$("avt").style.display=photo?"none":"";if(photo){var i=document.createElement("img");i.src=photo;l.appendChild(i)}}
 paintMe();
@@ -208,23 +239,31 @@ function render(){
   const r=role(me),ul=$("pl");$("stx").textContent=r?"★":"☆";
   $("ro").textContent=r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
   $("ob").style.display=r==="op"?"none":"";$("oc").style.display=r==="op"?"none":"";
+  $("cnr").style.display=r==="op"?"flex":"none";
+  if(document.activeElement!==$("cnm"))$("cnm").value=cname();
   const md=$("md");md.style.display=r?"":"none";
   md.textContent=modeOps()?"📡 Mode siaran: AKTIF (ketuk untuk matikan)":"📡 Mode siaran: nonaktif (ketuk untuk aktifkan)";
   md.onclick=function(){cw("c_mode",{v:modeOps()?"off":"ops"})};
   ul.innerHTML="";$("pc").textContent="Pengguna di chanel ("+peers.size+")";
   peers.forEach(function(v,k){
     const id=k.slice(2),rl=role(id),li=document.createElement("li"),n=document.createElement("span");
-    n.className="nm";n.textContent=((v&&v.n)||"Anonim")+(id===me?" (Anda)":"")+(rl==="op"?" ⭐":rl==="mod"?" 🛡️":"")+(ctl["c_mute_"+id]?" 🔇":"");
+    n.className="nm";n.textContent=((v&&v.n)||"Anonim")+(id===me?" (Anda)":"")+(ctl["c_mute_"+id]?" 🔇":"");
+    const lc=document.createElement("span");lc.className="lc";lc.textContent="CH "+String(ch).padStart(2,"0")+" · "+(rl==="op"?"Operator":rl==="mod"?"Moderator":"Anggota");
+    const bd=document.createElement("div");bd.className="bd";bd.appendChild(n);bd.appendChild(lc);
     const av=document.createElement("span");av.className="av";
     if(v&&typeof v.ph==="string"&&v.ph.indexOf("data:image/jpeg;base64,")===0&&v.ph.length<8000){const im=document.createElement("img");im.src=v.ph;av.appendChild(im)}else{av.textContent=((v&&v.n)||"A").charAt(0).toUpperCase()}
-    li.appendChild(av);li.appendChild(n);
+    if(rl){const sb=document.createElement("span");sb.className="st2";sb.textContent=rl==="op"?"★":"🛡";av.appendChild(sb)}
+    li.appendChild(av);li.appendChild(bd);
     if(r&&id!==me&&rl!=="op"&&(r==="op"||!rl)){
-      li.appendChild(btn(ctl["c_mute_"+id]?"Suarakan":"Bisukan",function(){cw("c_mute_"+id,ctl["c_mute_"+id]?null:{t:Date.now()})}));
-      li.appendChild(btn("Keluarkan",function(){cw("c_kick_"+id,{t:Date.now(),n:(v&&v.n)||"Anonim"})}));
-      if(r==="op")li.appendChild(btn(rl?"Cabut mod":"Jadi mod",function(){cw("c_mod_"+id,rl?null:{t:Date.now()})}));
+      const ac=document.createElement("div");ac.className="acts";
+      ac.appendChild(btn(ctl["c_mute_"+id]?"Suarakan":"Bisukan",function(){cw("c_mute_"+id,ctl["c_mute_"+id]?null:{t:Date.now()})}));
+      ac.appendChild(btn("Keluarkan",function(){cw("c_kick_"+id,{t:Date.now(),n:(v&&v.n)||"Anonim"})}));
+      if(r==="op")ac.appendChild(btn(rl?"Cabut mod":"Jadi mod",function(){cw("c_mod_"+id,rl?null:{t:Date.now()})}));
+      li.appendChild(ac);
     }
     ul.appendChild(li);
   });
+  if(!peers.size){const e=document.createElement("li");e.className="empty";e.textContent="Belum ada pengguna.";ul.appendChild(e)}
   const kl=$("kl"),kc=$("kc");kl.innerHTML="";
   const ks=r?Object.keys(ctl).filter(function(x){return x.indexOf("c_kick_")===0&&ctl[x]&&Date.now()-ctl[x].t<600000}):[];
   kc.style.display=ks.length?"":"none";kc.textContent="Dikeluarkan ("+ks.length+")";
@@ -236,6 +275,11 @@ function render(){
 }
 const MASTER="f145e2d180b5f626639058489cb5ee9c3a8d75323c1b018d191d921583d70e7c";
 async function mh(x){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("indovwt-master:"+x));return Array.from(new Uint8Array(b)).map(function(v){return v.toString(16).padStart(2,"0")}).join("")}catch(e){return""}}
+$("cnb").onclick=function(){
+  if(role(me)!=="op"){st("Hanya operator yang bisa mengubah nama chanel");return}
+  const v=$("cnm").value.trim().slice(0,20);
+  cw("c_name",v?{v:v}:null);log(v?"Nama chanel: "+v:"Nama chanel dihapus");
+};
 $("ob").onclick=async function(){
   const c=$("oc").value.trim().toUpperCase();
   if(!c||!db||!online){st("Butuh koneksi dan kode operator");return}
@@ -258,13 +302,37 @@ BGS.forEach(function(x){var b=document.createElement("button");b.className="sw";
 $("bgb").onclick=function(){var c=$("bgp");c.style.display=c.style.display==="none"?"":"none"};
 $("bgf").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);setBg({t:"i",v:c.toDataURL("image/jpeg",.7)})};im.src=rd.result};rd.readAsDataURL(f);this.value=""};
 try{applyBg(JSON.parse(localStorage.getItem("indovwt_bg")||"null"))}catch(e){}
+var wl=null,ka=null,kaUrl=null;
+function silentWav(){var n=8000,b=new Uint8Array(44+n),d=new DataView(b.buffer);function w(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)}w(0,"RIFF");d.setUint32(4,36+n,true);w(8,"WAVEfmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,"data");d.setUint32(40,n,true);for(var i=0;i<n;i++)b[44+i]=128;return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+async function keepOn(){
+  if(!SET.bg||off){keepOff();return}
+  try{if("wakeLock" in navigator&&!wl&&document.visibilityState==="visible"){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",function(){wl=null})}}catch(e){}
+  try{
+    if(!ka){kaUrl=silentWav();ka=new Audio(kaUrl);ka.loop=true}
+    await ka.play();
+    if("mediaSession" in navigator){
+      navigator.mediaSession.metadata=new MediaMetadata({title:"IndoVWT aktif",artist:"Chanel "+String(ch).padStart(2,"0")});
+      ["play","pause","stop"].forEach(function(a){try{navigator.mediaSession.setActionHandler(a,function(){ka.play().catch(function(){})})}catch(e){}});
+    }
+  }catch(e){}
+}
+function keepOff(){
+  try{if(wl){wl.release();wl=null}}catch(e){}
+  try{if(ka){ka.pause()}}catch(e){}
+  try{if("mediaSession" in navigator)navigator.mediaSession.metadata=null}catch(e){}
+}
+document.addEventListener("visibilitychange",function(){if(SET.bg&&!off)keepOn()});
+document.addEventListener("pointerdown",function(){if(SET.bg&&!off&&ka&&ka.paused)keepOn()},{passive:true});
+function notifyIn(n){
+  try{if(SET.bg&&document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("IndoVWT – chanel "+String(ch).padStart(2,"0"),{body:n+" berbicara",tag:"vwt"})}catch(e){}
+}
 function applySet(){
   var d=document.documentElement;
   if(SET.th==="auto")d.removeAttribute("data-theme");else d.setAttribute("data-theme",SET.th);
   $("log").parentNode.style.display=SET.lg?"":"none";
   if(!rec)$("ptt").innerHTML="PTT<small>"+(SET.ptt==="tap"?"ketuk untuk bicara":"tahan untuk bicara")+"</small>";
 }
-function syncSet(){$("s_vol").value=SET.vol;$("s_bip").checked=!!SET.bip;$("s_vib").checked=!!SET.vib;$("s_ptt").value=SET.ptt;$("s_lim").value=String(SET.lim);$("s_th").value=SET.th;$("s_lg").checked=!!SET.lg}
+function syncSet(){$("s_vol").value=SET.vol;$("s_bip").checked=!!SET.bip;$("s_vib").checked=!!SET.vib;$("s_ptt").value=SET.ptt;$("s_lim").value=String(SET.lim);$("s_th").value=SET.th;$("s_lg").checked=!!SET.lg;$("s_bg").checked=!!SET.bg}
 function saveSet(){try{localStorage.setItem("indovwt_set",JSON.stringify(SET))}catch(e){}applySet()}
 $("s_vol").oninput=function(){SET.vol=+this.value;saveSet()};
 $("s_bip").onchange=function(){SET.bip=this.checked;saveSet()};
@@ -272,10 +340,11 @@ $("s_vib").onchange=function(){SET.vib=this.checked;saveSet()};
 $("s_ptt").onchange=function(){SET.ptt=this.value;saveSet()};
 $("s_lim").onchange=function(){SET.lim=+this.value;saveSet()};
 $("s_th").onchange=function(){SET.th=this.value;saveSet()};
+$("s_bg").onchange=function(){SET.bg=this.checked;saveSet();if(SET.bg&&"Notification" in window&&Notification.permission==="default"){try{Notification.requestPermission()}catch(e){}}keepOn();log(SET.bg?"Mode latar belakang aktif":"Mode latar belakang mati")};
 $("s_lg").onchange=function(){SET.lg=this.checked;saveSet()};
-$("s_rs").onclick=function(){SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true};saveSet();syncSet()};
+$("s_rs").onclick=function(){SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true,bg:false};saveSet();syncSet();keepOn()};
 $("spb").onclick=function(){var c=$("setbox");c.style.display=c.style.display==="none"?"":"none"};
-syncSet();applySet();
+syncSet();applySet();if(SET.bg)keepOn();
 function stopScan(){if(scanT){clearInterval(scanT);scanT=null;$("scn").classList.remove("on")}}
 $("scn").onclick=function(){
   if(scanT){stopScan();st("Pindai dihentikan");return}
@@ -283,7 +352,7 @@ $("scn").onclick=function(){
   st("🔍 Memindai chanel…");$("scn").classList.add("on");
   scanT=setInterval(function(){if(peers.size>1){stopScan();st("📡 Ditemukan di chanel "+ch);return}chg(ch>=99?-98:1)},3000);
 };
-$("pw").onchange=function(){off=!this.checked;stopScan();$("lcd").classList.toggle("off",off);join();if(!off)st("Siap.")};
+$("pw").onchange=function(){off=!this.checked;stopScan();keepOn();$("lcd").classList.toggle("off",off);join();if(!off)st("Siap.")};
 function b64(buf){var s="",u=new Uint8Array(buf);for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 function play(b64s,mime,r,fq){
   var bin=atob(b64s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -302,7 +371,7 @@ function next(){
 function incoming(s){
   const v=s.val();
   if(ctl["c_mute_"+v.f]||(modeOps()&&!role(v.f)))return;
-  log("Pesan masuk dari "+(v.n||"Anonim"));
+  log("Pesan masuk dari "+(v.n||"Anonim"));notifyIn(v.n||"Anonim");
   q.push(s);next();
 }
 $("rp").onclick=function(){if(last&&!busy){st("🔁 Memutar ulang…");play(last.b,last.m,null,false)}};

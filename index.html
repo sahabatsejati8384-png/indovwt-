@@ -190,7 +190,7 @@ async function join(){
   announce();
 }
 async function hashPin(x){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("indovwt:"+x));return Array.from(new Uint8Array(b)).slice(0,6).map(function(v){return v.toString(16).padStart(2,"0")}).join("")}catch(e){let h=5381;for(const c of x)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)}}
-function cname(){return ctl.c_name&&typeof ctl.c_name.v==="string"?ctl.c_name.v.slice(0,20):""}
+function cname(){return ctl.c_name&&typeof ctl.c_name.n==="string"?ctl.c_name.n.slice(0,20):""}
 function hdr(){
   var h=$("hnm");if(!h)return;h.textContent=nm();
   var st=off?"Perangkat mati":(online?"Terhubung":"Menyambung…");
@@ -278,7 +278,7 @@ async function mh(x){try{const b=await crypto.subtle.digest("SHA-256",new TextEn
 $("cnb").onclick=function(){
   if(role(me)!=="op"){st("Hanya operator yang bisa mengubah nama chanel");return}
   const v=$("cnm").value.trim().slice(0,20);
-  cw("c_name",v?{v:v}:null);log(v?"Nama chanel: "+v:"Nama chanel dihapus");
+  cw("c_name",v?{n:v}:null);log(v?"Nama chanel: "+v:"Nama chanel dihapus");
 };
 $("ob").onclick=async function(){
   const c=$("oc").value.trim().toUpperCase();

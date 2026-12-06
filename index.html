@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indovwt – Walkie Talkie</title>
+<style>
+:root{--bg:#f1efe8;--card:#fff;--tx:#1d1d1b;--mut:#6b6a63;--ac:#c8102e;--ok:#1d9e75;--bd:#d8d5ca;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a18;--card:#262624;--tx:#f1efe8;--mut:#a09f97;--bd:#3a3a37}}
+:root[data-theme="dark"]{--bg:#1a1a18;--card:#262624;--tx:#f1efe8;--mut:#a09f97;--bd:#3a3a37}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px}
+h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;width:100%;max-width:380px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ch{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.btn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;font-size:22px;width:52px;height:52px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}
+.dot.on{background:var(--ok)}
+#ptt{width:190px;height:190px;border-radius:50%;border:6px solid var(--bd);background:var(--ac);color:#fff;font-size:18px;font-weight:700;margin:14px 0;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s}
+#ptt.tx{transform:scale(.94);border-color:#ffb3bd;box-shadow:0 0 0 12px rgba(200,16,46,.25)}
+#ptt:disabled{opacity:.5}
+.inp{flex:1;min-width:0;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:10px;font-size:15px}
+.pl{list-style:none;margin:8px 0 0;padding:0;font-size:14px}.pl li{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--bd)}.pl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sm{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;font-size:13px;padding:4px 8px}
+.av{width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:20px;flex:none;cursor:pointer}.av img{width:100%;height:100%;object-fit:cover}.pl .av{width:30px;height:30px;font-size:13px;cursor:default}
+.lnk{border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;margin-top:6px}
+.hd{color:var(--hc,var(--tx));text-shadow:var(--hs,none)}.sub.hd,.lnk.hd{color:var(--hm,var(--mut))}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);padding:0}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.srow input[type=range]{width:55%}
+#st{min-height:22px;font-size:14px;text-align:center}
+#log{font-size:13px;color:var(--mut);max-height:120px;overflow:auto;margin:0;padding-left:16px}
+</style>
+</head>
+<body>
+<h1 class="hd">📻 INDOVWT</h1>
+<div class="sub hd">Walkie talkie antar perangkat</div>
+<div style="display:flex;gap:18px;margin:-8px 0 10px"><button class="lnk hd" id="bgb" style="margin:0">🎨 Ganti latar</button><button class="lnk hd" id="spb" style="margin:0">⚙️ Pengaturan</button></div>
+<div class="card" id="bgp" style="display:none"><div class="sub" style="margin:0 0 8px">Latar aplikasi</div><div id="bgs" style="display:flex;gap:8px;flex-wrap:wrap"></div><div style="margin-top:10px"><label class="sm" style="display:inline-block">🖼️ Foto sendiri<input type="file" accept="image/*" id="bgf" hidden></label></div></div>
+
+<div class="card">
+  <div class="row">
+    <button class="btn" id="dn" aria-label="Chanel turun">−</button>
+    <div><div class="ch" id="ch">1</div><div class="sub" style="text-align:center;margin:0">CHANEL</div></div>
+    <button class="btn" id="up" aria-label="Chanel naik">+</button>
+  </div>
+  <div class="sub" style="text-align:center;margin:10px 0 0"><span class="dot" id="dot"></span><span id="cn">Menghubungkan…</span></div>
+</div>
+
+<div class="card" id="sp" style="display:none">
+  <div class="sub" style="margin:0 0 6px">Pengaturan</div>
+  <label class="srow">Volume pesan masuk <input type="range" id="s_vol" min="0" max="1" step="0.1"></label>
+  <label class="srow">Bunyi bip <input type="checkbox" id="s_bip"></label>
+  <label class="srow">Getar saat pesan masuk <input type="checkbox" id="s_vib"></label>
+  <label class="srow">Mode bicara <select class="sm" id="s_ptt"><option value="hold">Tahan</option><option value="tap">Ketuk (on/off)</option></select></label>
+  <label class="srow">Batas rekaman <select class="sm" id="s_lim"><option value="10">10 detik</option><option value="20">20 detik</option><option value="30">30 detik</option></select></label>
+  <label class="srow">Tema <select class="sm" id="s_th"><option value="auto">Otomatis</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
+  <label class="srow">Tampilkan riwayat <input type="checkbox" id="s_lg"></label>
+  <div class="srow" style="flex-direction:column;align-items:flex-start"><span>Hubungi developer</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="sm" style="text-decoration:none" href="mailto:ridwanadib28@gmail.com">✉️ Email</a><a class="sm" style="text-decoration:none" href="https://wa.me/6282391711233" target="_blank" rel="noopener">💬 WhatsApp</a></div>
+    <span class="sub" style="margin:0">ridwanadib28@gmail.com · 0823-9171-1233</span></div>
+  <button class="sm" id="s_rs" style="margin-top:8px">Atur ulang pengaturan</button>
+</div>
+
+<div class="card"><div class="row"><label class="av" id="avl" title="Foto profil"><input type="file" accept="image/*" id="pf" hidden><span id="avt">📷</span></label><input class="inp" id="nm" placeholder="Nama panggilan" maxlength="16" autocomplete="off"><input class="inp" id="pin" placeholder="PIN chanel (opsional)" maxlength="12" inputmode="numeric" autocomplete="off"></div></div>
+
+<div class="card" id="pn">
+  <div class="row"><input class="inp" id="oc" placeholder="Kode operator" maxlength="20" autocomplete="off"><button class="sm" id="ob">Jadi operator</button></div>
+  <div class="sub" id="ro" style="margin:8px 0 0"></div>
+  <button class="sm" id="md" style="display:none;margin-top:8px"></button>
+  <div class="sub" id="pc" style="margin:10px 0 0"></div>
+  <ul class="pl" id="pl"></ul>
+  <div class="sub" id="kc" style="margin:10px 0 0;display:none"></div>
+  <ul class="pl" id="kl"></ul>
+</div>
+
+<div class="card" style="display:flex;flex-direction:column;align-items:center">
+  <button id="ptt" disabled>TAHAN<br>UNTUK BICARA</button>
+  <div id="st">Siap.</div>
+  <button class="lnk" id="rp" disabled>↺ Ulang pesan terakhir</button>
+</div>
+
+<div class="card"><ul id="log"><li>Belum ada aktivitas.</li></ul></div>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getDatabase,ref,push,set,remove,get,onChildAdded,onChildRemoved,onChildChanged,onValue,onDisconnect} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+const firebaseConfig={
+  apiKey:"AIzaSyBsr4qpA2AUOu0L5y9GGktsv0mnUiV0wSI",
+  authDomain:"indovwt-12ae8.firebaseapp.com",
+  databaseURL:"https://indovwt-12ae8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"indovwt-12ae8",
+  storageBucket:"indovwt-12ae8.firebasestorage.app",
+  messagingSenderId:"910140239903",
+  appId:"1:910140239903:web:29ffff5143a9e0eebbe52a"
+};
+let db=null;
+try{db=getDatabase(initializeApp(firebaseConfig))}catch(e){}
+
+const $=i=>document.getElementById(i);
+const me=(function(){var r=Math.random().toString(36).slice(2,10);try{var x=localStorage.getItem("indovwt_id");if(!x){x=r;localStorage.setItem("indovwt_id",x)}return x}catch(e){return r}})();
+let ch=1,room="1",ctl={},kicked=false,q=[],busy=false,last=null,rec=null,chunks=[],stream=null,online=false,peers=new Map(),unsubs=[],myPresence=null,joinTok=0,limitT=null;
+
+var SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true};
+try{Object.assign(SET,JSON.parse(localStorage.getItem("indovwt_set")||"{}"))}catch(e){}
+function st(t){$("st").textContent=t}
+function log(t){var l=$("log");if(l.children.length===1&&l.firstChild.textContent==="Belum ada aktivitas.")l.innerHTML="";var li=document.createElement("li");li.textContent=new Date().toLocaleTimeString("id-ID")+" – "+t;l.insertBefore(li,l.firstChild);while(l.children.length>20)l.removeChild(l.lastChild)}
+function beep(f,d){if(!SET.bip)return;try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},d)}catch(e){}}
+function setCn(){
+  var lock=$("pin").value.trim()?"🔒 ":"";
+  $("dot").className="dot"+(online?" on":"");
+  $("cn").textContent=online?(lock+"Terhubung · "+peers.size+" perangkat di chanel"):(db?"Menyambung…":"Mode lokal (uji rekam & putar)");
+  $("ptt").disabled=kicked;
+}
+
+function announce(){
+  if(!db||!online)return;
+  const r=ref(db,"kanal/"+room+"/p_"+me);
+  set(r,{t:Date.now(),d:"p",n:nm(),ph:photo}).catch(function(){});
+  onDisconnect(r).remove();
+  myPresence=r;
+}
+
+async function join(){
+  const tok=++joinTok;
+  unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];
+  if(myPresence){const old=myPresence;myPresence=null;try{onDisconnect(old).cancel();remove(old)}catch(e){}}
+  stopKick();peers=new Map();ctl={};kicked=false;setCn();render();
+  if(!db)return;
+  const pv=$("pin").value.trim();
+  room=ch+(pv?"_"+await hashPin(pv):"");
+  if(tok!==joinTok)return;
+  const base=ref(db,"kanal/"+room),seen=new Set();
+  try{
+    const snap=await get(base);
+    if(tok!==joinTok)return;
+    const now=Date.now();
+    snap.forEach(function(c){
+      seen.add(c.key);
+      const v=c.val();
+      if(c.key.indexOf("p_")!==0&&c.key.indexOf("c_")!==0&&v&&v.t<now-60000)remove(c.ref).catch(function(){});
+    });
+  }catch(e){}
+  if(tok!==joinTok)return;
+  unsubs.push(onChildAdded(base,function(s){
+    const k=s.key,v=s.val();
+    if(k.indexOf("c_")===0){ctl[k]=v;ctlChg();return}
+    if(k.indexOf("p_")===0){peers.set(k,v);setCn();render();return}
+    if(seen.has(k)||!v||v.f===me)return;
+    seen.add(k);incoming(s);
+  }));
+  unsubs.push(onChildChanged(base,function(s){
+    const k=s.key,v=s.val();
+    if(k.indexOf("c_")===0){ctl[k]=v;ctlChg()}else if(k.indexOf("p_")===0){peers.set(k,v);render()}
+  }));
+  unsubs.push(onChildRemoved(base,function(s){
+    const k=s.key;
+    if(k.indexOf("p_")===0){peers.delete(k);setCn();render()}else if(k.indexOf("c_")===0){delete ctl[k];ctlChg()}
+  }));
+  announce();
+}
+async function hashPin(x){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("indovwt:"+x));return Array.from(new Uint8Array(b)).slice(0,6).map(function(v){return v.toString(16).padStart(2,"0")}).join("")}catch(e){let h=5381;for(const c of x)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)}}
+function nm(){return($("nm").value.trim()||"Anonim").slice(0,16)}
+function sv(){try{localStorage.setItem("indovwt_nm",$("nm").value)}catch(e){}}
+try{$("nm").value=localStorage.getItem("indovwt_nm")||""}catch(e){}
+$("nm").onchange=function(){sv();announce()};
+var photo="";try{photo=localStorage.getItem("indovwt_ph")||""}catch(e){}
+function paintMe(){var l=$("avl"),o=l.querySelector("img");if(o)o.remove();$("avt").style.display=photo?"none":"";if(photo){var i=document.createElement("img");i.src=photo;l.appendChild(i)}}
+paintMe();
+$("pf").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=56;var x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,56,56);photo=c.toDataURL("image/jpeg",.6);try{localStorage.setItem("indovwt_ph",photo)}catch(e){}paintMe();announce()};im.src=rd.result};rd.readAsDataURL(f);this.value=""};$("pin").onchange=function(){join()};
+function role(id){return ctl.c_op&&ctl.c_op.id===id?"op":(ctl["c_mod_"+id]?"mod":"")}
+function modeOps(){return !!(ctl.c_mode&&ctl.c_mode.v==="ops")}
+function talkBlock(){
+  if(kicked)return"⛔ Anda dikeluarkan dari chanel ini";
+  if(ctl["c_mute_"+me])return"🔇 Anda dibisukan oleh operator";
+  if(modeOps()&&!role(me))return"📡 Mode siaran: hanya operator/moderator yang bisa bicara";
+  return"";
+}
+function cw(k,v){if(!db||!online)return;const r=ref(db,"kanal/"+room+"/"+k);(v?set(r,Object.assign({t:Date.now(),d:"c"},v)):remove(r)).catch(function(e){log("Aksi gagal: "+((e&&e.code)||"ditolak server"))})}
+var kickUn=null,kickT=null;
+function stopKick(){clearTimeout(kickT);if(kickUn){try{kickUn()}catch(e){}kickUn=null}}
+function watchKick(k){
+  stopKick();
+  kickT=setTimeout(function(){if(kicked){st("✅ Anda boleh masuk lagi");join()}},600000-(Date.now()-k.t)+500);
+  try{kickUn=onValue(ref(db,"kanal/"+room+"/c_kick_"+me),function(sn){if(kicked&&!sn.exists()){st("✅ Anda boleh masuk lagi");join()}})}catch(e){}
+}
+setInterval(function(){if(Object.keys(ctl).some(function(x){return x.indexOf("c_kick_")===0}))render()},30000);
+function ctlChg(){
+  const k=ctl["c_kick_"+me];
+  if(k&&Date.now()-k.t<600000&&!kicked){
+    kicked=true;unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];
+    if(myPresence){try{remove(myPresence)}catch(e){}myPresence=null}
+    st("⛔ Anda dikeluarkan dari chanel ini (10 menit)");log("Dikeluarkan oleh operator");watchKick(k);
+  }
+  setCn();render();
+}
+function btn(t,f){var b=document.createElement("button");b.className="sm";b.textContent=t;b.onclick=f;return b}
+function render(){
+  const r=role(me),ul=$("pl");
+  $("ro").textContent=r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
+  $("ob").style.display=r==="op"?"none":"";$("oc").style.display=r==="op"?"none":"";
+  const md=$("md");md.style.display=r?"":"none";
+  md.textContent=modeOps()?"📡 Mode siaran: AKTIF (ketuk untuk matikan)":"📡 Mode siaran: nonaktif (ketuk untuk aktifkan)";
+  md.onclick=function(){cw("c_mode",{v:modeOps()?"off":"ops"})};
+  ul.innerHTML="";$("pc").textContent="Pengguna di chanel ("+peers.size+")";
+  peers.forEach(function(v,k){
+    const id=k.slice(2),rl=role(id),li=document.createElement("li"),n=document.createElement("span");
+    n.className="nm";n.textContent=((v&&v.n)||"Anonim")+(id===me?" (Anda)":"")+(rl==="op"?" ⭐":rl==="mod"?" 🛡️":"")+(ctl["c_mute_"+id]?" 🔇":"");
+    const av=document.createElement("span");av.className="av";
+    if(v&&typeof v.ph==="string"&&v.ph.indexOf("data:image/jpeg;base64,")===0&&v.ph.length<8000){const im=document.createElement("img");im.src=v.ph;av.appendChild(im)}else{av.textContent=((v&&v.n)||"A").charAt(0).toUpperCase()}
+    li.appendChild(av);li.appendChild(n);
+    if(r&&id!==me&&rl!=="op"&&(r==="op"||!rl)){
+      li.appendChild(btn(ctl["c_mute_"+id]?"Suarakan":"Bisukan",function(){cw("c_mute_"+id,ctl["c_mute_"+id]?null:{t:Date.now()})}));
+      li.appendChild(btn("Keluarkan",function(){cw("c_kick_"+id,{t:Date.now(),n:(v&&v.n)||"Anonim"})}));
+      if(r==="op")li.appendChild(btn(rl?"Cabut mod":"Jadi mod",function(){cw("c_mod_"+id,rl?null:{t:Date.now()})}));
+    }
+    ul.appendChild(li);
+  });
+  const kl=$("kl"),kc=$("kc");kl.innerHTML="";
+  const ks=r?Object.keys(ctl).filter(function(x){return x.indexOf("c_kick_")===0&&ctl[x]&&Date.now()-ctl[x].t<600000}):[];
+  kc.style.display=ks.length?"":"none";kc.textContent="Dikeluarkan ("+ks.length+")";
+  ks.forEach(function(x){
+    const li=document.createElement("li"),n=document.createElement("span"),left=Math.ceil((600000-(Date.now()-ctl[x].t))/60000);
+    n.className="nm";n.textContent=(ctl[x].n||"Anonim")+" · sisa "+left+" menit";
+    li.appendChild(n);li.appendChild(btn("Izinkan masuk",function(){cw(x,null)}));kl.appendChild(li);
+  });
+}
+const MASTER="f145e2d180b5f626639058489cb5ee9c3a8d75323c1b018d191d921583d70e7c";
+async function mh(x){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("indovwt-master:"+x));return Array.from(new Uint8Array(b)).map(function(v){return v.toString(16).padStart(2,"0")}).join("")}catch(e){return""}}
+$("ob").onclick=async function(){
+  const c=$("oc").value.trim().toUpperCase();
+  if(!c||!db||!online){st("Butuh koneksi dan kode operator");return}
+  if(await mh(c)===MASTER){cw("c_op",{id:me});log("Menjadi operator")}
+  else{st("Kode operator salah");log("Kode operator salah")}
+  $("oc").value="";
+};
+function chg(d){ch=Math.min(99,Math.max(1,ch+d));$("ch").textContent=ch;join()}
+$("up").onclick=function(){chg(1)};$("dn").onclick=function(){chg(-1)};
+
+var BGS=[["Bawaan",""],["Biru","#1d3557"],["Hijau","#2d6a4f"],["Ungu","#5a189a"],["Hitam","#111111"],["Senja","linear-gradient(135deg,#ff9a76,#c8102e)"],["Laut","linear-gradient(135deg,#2193b0,#6dd5ed)"]];
+function applyBg(b){
+  var s=document.body.style;
+  if(!b||!b.v){s.background="";["--hc","--hm","--hs"].forEach(function(k){s.removeProperty(k)});return}
+  s.background=b.t==="i"?"url("+b.v+") center/cover fixed":b.v+" fixed";
+  s.setProperty("--hc","#fff");s.setProperty("--hm","#f1f1f1");s.setProperty("--hs","0 1px 3px rgba(0,0,0,.6)");
+}
+function setBg(b){try{if(b)localStorage.setItem("indovwt_bg",JSON.stringify(b));else localStorage.removeItem("indovwt_bg")}catch(e){}applyBg(b)}
+BGS.forEach(function(x){var b=document.createElement("button");b.className="sw";b.title=x[0];b.setAttribute("aria-label","Latar "+x[0]);b.style.background=x[1]||"var(--bg)";b.onclick=function(){setBg(x[1]?{t:"c",v:x[1]}:null)};$("bgs").appendChild(b)});
+$("bgb").onclick=function(){var c=$("bgp");c.style.display=c.style.display==="none"?"":"none"};
+$("bgf").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);setBg({t:"i",v:c.toDataURL("image/jpeg",.7)})};im.src=rd.result};rd.readAsDataURL(f);this.value=""};
+try{applyBg(JSON.parse(localStorage.getItem("indovwt_bg")||"null"))}catch(e){}
+function applySet(){
+  var d=document.documentElement;
+  if(SET.th==="auto")d.removeAttribute("data-theme");else d.setAttribute("data-theme",SET.th);
+  $("log").parentNode.style.display=SET.lg?"":"none";
+  if(!rec)$("ptt").innerHTML=SET.ptt==="tap"?"KETUK<br>UNTUK BICARA":"TAHAN<br>UNTUK BICARA";
+}
+function syncSet(){$("s_vol").value=SET.vol;$("s_bip").checked=!!SET.bip;$("s_vib").checked=!!SET.vib;$("s_ptt").value=SET.ptt;$("s_lim").value=String(SET.lim);$("s_th").value=SET.th;$("s_lg").checked=!!SET.lg}
+function saveSet(){try{localStorage.setItem("indovwt_set",JSON.stringify(SET))}catch(e){}applySet()}
+$("s_vol").oninput=function(){SET.vol=+this.value;saveSet()};
+$("s_bip").onchange=function(){SET.bip=this.checked;saveSet()};
+$("s_vib").onchange=function(){SET.vib=this.checked;saveSet()};
+$("s_ptt").onchange=function(){SET.ptt=this.value;saveSet()};
+$("s_lim").onchange=function(){SET.lim=+this.value;saveSet()};
+$("s_th").onchange=function(){SET.th=this.value;saveSet()};
+$("s_lg").onchange=function(){SET.lg=this.checked;saveSet()};
+$("s_rs").onclick=function(){SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true};saveSet();syncSet()};
+$("spb").onclick=function(){var c=$("sp");c.style.display=c.style.display==="none"?"":"none"};
+syncSet();applySet();
+function b64(buf){var s="",u=new Uint8Array(buf);for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function play(b64s,mime,r,fq){
+  var bin=atob(b64s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  var a=new Audio(URL.createObjectURL(new Blob([u],{type:mime})));a.volume=SET.vol;
+  a.onended=function(){beep(1200,90);st("Siap.");if(r)remove(r).catch(function(){});if(fq){busy=false;next()}};
+  a.play().catch(function(){st("Ketuk layar, lalu tekan Ulang.");if(r)remove(r).catch(function(){});if(fq)busy=false});
+}
+function next(){
+  if(busy||!q.length)return;
+  busy=true;
+  const s=q.shift(),v=s.val();
+  last={b:v.d,m:v.m||"audio/webm"};$("rp").disabled=false;
+  st("📢 "+(v.n||"Anonim")+" berbicara…");beep(900,90);if(SET.vib&&navigator.vibrate)navigator.vibrate(120);
+  setTimeout(function(){play(v.d,v.m||"audio/webm",s.ref,true)},120);
+}
+function incoming(s){
+  const v=s.val();
+  if(ctl["c_mute_"+v.f]||(modeOps()&&!role(v.f)))return;
+  log("Pesan masuk dari "+(v.n||"Anonim"));
+  q.push(s);next();
+}
+$("rp").onclick=function(){if(last&&!busy){st("🔁 Memutar ulang…");play(last.b,last.m,null,false)}};
+async function send(blob){
+  const all=b64(await blob.arrayBuffer());
+  if(!db||!online){log("Uji lokal: memutar rekaman sendiri");play(all,blob.type);return}
+  if(all.length>190000){log("Rekaman terlalu panjang");st("Siap.");return}
+  st("Mengirim…");
+  try{
+    const r=push(ref(db,"kanal/"+room));
+    await set(r,{t:Date.now(),d:all,m:blob.type,f:me,n:nm()});
+    log("Terkirim");
+    setTimeout(function(){remove(r).catch(function(){})},30000);
+  }catch(e){log("Gagal mengirim")}
+  st("Siap.");
+}
+async function start(){
+  if(rec)return;
+  const why=talkBlock();if(why){st(why);return}
+  try{
+    if(!stream)stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    var mt=["audio/webm;codecs=opus","audio/mp4","audio/webm"].filter(function(t){return window.MediaRecorder&&MediaRecorder.isTypeSupported(t)})[0];
+    rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:12000}:{audioBitsPerSecond:12000});chunks=[];
+    rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){var t=rec.mimeType||mt||"audio/webm";rec=null;var b=new Blob(chunks,{type:t});if(b.size>200)send(b)};
+    rec.start();$("ptt").classList.add("tx");beep(1000,60);st("🔴 Berbicara…");
+    limitT=setTimeout(stop,SET.lim*1000);
+  }catch(e){rec=null;st("Izin mikrofon dibutuhkan.")}
+}
+function stop(){clearTimeout(limitT);if(rec&&rec.state==="recording"){rec.stop();$("ptt").classList.remove("tx")}}
+var p=$("ptt");
+p.addEventListener("pointerdown",function(e){e.preventDefault();if(SET.ptt==="tap"){if(rec)stop();else start()}else start()});
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){p.addEventListener(ev,function(){if(SET.ptt!=="tap")stop()})});
+p.addEventListener("contextmenu",function(e){e.preventDefault()});
+
+setCn();
+if(db){
+  onValue(ref(db,".info/connected"),function(s){online=!!s.val();if(online)announce();setCn()});
+}
+join();
+</script>
+</body>
+</html>

@@ -103,6 +103,7 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <div class="sub" id="ro" style="margin:8px 0 0"></div>
   <button class="sm" id="md" style="display:none;margin-top:8px"></button>
   <button class="sm" id="lk" style="display:none;margin-top:8px"></button>
+  <button class="sm" id="sf" style="display:none;margin-top:8px"></button>
   <div class="row" id="cnr" style="display:none;margin-top:8px"><input class="inp" id="cnm" placeholder="Nama chanel (kosong = hapus)" maxlength="20" autocomplete="off"><button class="sm" id="cnb">Simpan nama</button></div>
   <div class="sub" id="kc" style="margin:10px 0 0;display:none"></div>
   <ul class="pl" id="kl"></ul>
@@ -128,6 +129,7 @@ try{db=getDatabase(initializeApp(firebaseConfig))}catch(e){}
 
 const $=i=>document.getElementById(i);
 const me=(function(){var r=Math.random().toString(36).slice(2,10);try{var x=localStorage.getItem("indovwt_id");if(!x){x=r;localStorage.setItem("indovwt_id",x)}return x}catch(e){return r}})();
+var staf=false,stafRet=1;
 let ch=1,room="1",ctl={},kicked=false,q=[],busy=false,last=null,rec=null,chunks=[],stream=null,online=false,peers=new Map(),unsubs=[],myPresence=null,joinTok=0,limitT=null;
 
 var SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true,bg:false};
@@ -159,7 +161,7 @@ async function join(){
   if(off){st("⏻ Perangkat dimatikan");return}
   if(!db)return;
   const pv=$("pin").value.trim();
-  room=ch+(pv?"_"+await hashPin(pv):"");
+  room=staf?"staf":ch+(pv?"_"+await hashPin(pv):"");
   if(tok!==joinTok)return;
   const base=ref(db,"kanal/"+room),seen=new Set();
   try{
@@ -196,7 +198,7 @@ function hdr(){
   var h=$("hnm");if(!h)return;h.textContent=nm();
   var st=off?"Perangkat mati":(online?"Terhubung":"Menyambung…");
   $("cnl").textContent=cname()?"📻 "+cname():"";
-  $("hsub").textContent="CH "+String(ch).padStart(2,"0")+(cname()?" "+cname():"")+" · "+st+(modeOps()?" · Siaran":"");
+  $("hsub").textContent=(staf?"STAF":"CH "+String(ch).padStart(2,"0"))+(cname()?" "+cname():"")+" · "+st+(modeOps()?" · Siaran":"");
   var a=$("hav");a.innerHTML="";
   if(photo){var i=document.createElement("img");i.src=photo;a.appendChild(i)}else a.textContent="👤";
 }
@@ -243,7 +245,7 @@ function btn2(t,f){var b=btn(t,function(){if(b.dataset.ok){f();return}b.dataset.
 function btn(t,f){var b=document.createElement("button");b.className="sm";b.textContent=t;b.onclick=f;return b}
 function render(){
   const r=role(me),ul=$("pl");$("stx").textContent=r?"★":"☆";
-  $("ro").textContent=r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
+  $("ro").textContent=staf?"🛡️ Chanel Staf (khusus operator & moderator)":r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
   $("ob").style.display=mainOp(me)?"none":"";$("oc").style.display=mainOp(me)?"none":"";$("ob").textContent=r==="op"?"Jadi operator utama":"Jadi operator";
   $("cnr").style.display=r==="op"?"flex":"none";
   if(document.activeElement!==$("cnm"))$("cnm").value=cname();
@@ -256,11 +258,18 @@ function render(){
     if(locked()){cw("c_lock",null);Object.keys(ctl).forEach(function(x){if(x.indexOf("c_ok_")===0)cw(x,null)});log("Chanel dibuka")}
     else{peers.forEach(function(pv,pk){var pid=pk.slice(2);if(pid!==me)cw("c_ok_"+pid,{t:Date.now()})});cw("c_lock",{t:Date.now()});log("Chanel dikunci")}
   };
+  const sf=$("sf");sf.style.display=(staf||r)?"":"none";
+  sf.textContent=staf?"↩ Keluar dari Chanel Staf":"🛡️ Masuk Chanel Staf (khusus operator & moderator)";
+  sf.onclick=function(){
+    if(staf){staf=false;$("ch").textContent=String(ch).padStart(2,"0");join();return}
+    if(!role(me))return;
+    stafRet=ch;staf=true;$("ch").textContent="ST";join();
+  };
   ul.innerHTML="";$("pc").textContent="Pengguna di chanel ("+peers.size+")";
   peers.forEach(function(v,k){
     const id=k.slice(2),rl=role(id),li=document.createElement("li"),n=document.createElement("span");
     n.className="nm";n.textContent=((v&&v.n)||"Anonim")+(id===me?" (Anda)":"")+(ctl["c_mute_"+id]?" 🔇":"")+(locked()&&!allowedIn(id)?" 🔒":"");
-    const lc=document.createElement("span");lc.className="lc";lc.textContent="CH "+String(ch).padStart(2,"0")+" · "+(rl==="op"?"Operator":rl==="mod"?"Moderator":"Anggota");
+    const lc=document.createElement("span");lc.className="lc";lc.textContent=(staf?"STAF":"CH "+String(ch).padStart(2,"0"))+" · "+(staf?"Staf":rl==="op"?"Operator":rl==="mod"?"Moderator":"Anggota");
     const bd=document.createElement("div");bd.className="bd";bd.appendChild(n);bd.appendChild(lc);
     const av=document.createElement("span");av.className="av";
     if(v&&typeof v.ph==="string"&&v.ph.indexOf("data:image/jpeg;base64,")===0&&v.ph.length<8000){const im=document.createElement("img");im.src=v.ph;av.appendChild(im)}else{av.textContent=((v&&v.n)||"A").charAt(0).toUpperCase()}
@@ -313,7 +322,7 @@ $("ob").onclick=async function(){
   else{st("Kode operator salah");log("Kode operator salah")}
   $("oc").value="";
 };
-function chg(d){ch=Math.min(99,Math.max(1,ch+d));$("ch").textContent=String(ch).padStart(2,"0");join()}
+function chg(d){staf=false;ch=Math.min(99,Math.max(1,ch+d));$("ch").textContent=String(ch).padStart(2,"0");join()}
 $("up").onclick=function(){stopScan();chg(1)};$("dn").onclick=function(){stopScan();chg(-1)};
 
 var BGS=[["Bawaan",""],["Biru","#1d3557"],["Hijau","#2d6a4f"],["Ungu","#5a189a"],["Hitam","#111111"],["Senja","linear-gradient(135deg,#ff9a76,#c8102e)"],["Laut","linear-gradient(135deg,#2193b0,#6dd5ed)"]];

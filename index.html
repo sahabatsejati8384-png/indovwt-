@@ -18,36 +18,48 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
 .btn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;font-size:22px;width:52px;height:52px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}
 .dot.on{background:var(--ok)}
-#ptt{width:190px;height:190px;border-radius:50%;border:6px solid var(--bd);background:var(--ac);color:#fff;font-size:18px;font-weight:700;margin:14px 0;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s}
-#ptt.tx{transform:scale(.94);border-color:#ffb3bd;box-shadow:0 0 0 12px rgba(200,16,46,.25)}
+#ptt{width:100%;height:84px;border-radius:14px;border:2px solid #0a3d12;background:linear-gradient(#37a047,#14561f);color:#fff;font-size:30px;font-weight:700;margin-top:14px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s}#ptt small{display:block;font-size:11px;font-weight:400;opacity:.85}
+#ptt.tx{transform:scale(.97);background:linear-gradient(#52c964,#1f7a30);box-shadow:0 0 0 6px rgba(80,220,100,.35)}
 #ptt:disabled{opacity:.5}
 .inp{flex:1;min-width:0;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:10px;font-size:15px}
 .pl{list-style:none;margin:8px 0 0;padding:0;font-size:14px}.pl li{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--bd)}.pl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sm{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;font-size:13px;padding:4px 8px}
 .av{width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:20px;flex:none;cursor:pointer}.av img{width:100%;height:100%;object-fit:cover}.pl .av{width:30px;height:30px;font-size:13px;cursor:default}
+.top{width:100%;max-width:380px;background:linear-gradient(#3b3b3b,#1c1c1c);color:#fff;border-radius:14px 14px 0 0;padding:8px 14px;display:flex;justify-content:space-between;align-items:center}.top b{font-size:18px;display:block}.top small{font-size:10px;letter-spacing:1.5px;color:#cfcfcf}
+.tg input{display:none}.tg span{display:block;width:52px;height:26px;border-radius:13px;background:#777;position:relative}.tg span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}.tg input:checked+span{background:#2fa84a}.tg input:checked+span::after{left:29px}
+.dev{width:100%;max-width:380px;background:linear-gradient(#4b4b4b,#262626);border:3px solid #151515;border-top:0;border-radius:0 0 26px 26px;padding:14px;margin-bottom:12px}
+.lcd{background:linear-gradient(#5db7ee,#2a79b8);border:3px solid #111;border-radius:14px;padding:8px 12px;color:#06141f;font-family:"Courier New",ui-monospace,monospace}.lcd.off{filter:brightness(.35)}
+.lr{display:flex;justify-content:space-between;align-items:center}.chl{font-size:20px;font-weight:700;margin-right:8px}.chn{font-size:64px;font-weight:700;line-height:1;letter-spacing:2px}.usr{font-size:22px;font-weight:700}.lt{font-size:12px;margin-top:4px}
+.sig{display:flex;align-items:flex-end;gap:2px;height:16px}.sig i{width:5px;background:rgba(0,0,0,.25)}.sig i:nth-child(1){height:5px}.sig i:nth-child(2){height:9px}.sig i:nth-child(3){height:13px}.sig i:nth-child(4){height:16px}.sig.on i{background:#0c9b45}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.kb{background:linear-gradient(#5d5d5d,#2d2d2d);color:#eee;border:2px solid #121212;border-radius:22px;padding:12px 18px;font-size:15px;font-weight:600}.kb.on{background:linear-gradient(#2fa84a,#176b2c)}.dp{display:flex;flex-direction:column;gap:6px}.ar{width:70px;padding:6px 0;border-radius:12px;font-size:18px}
 .lnk{border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;margin-top:6px}
 .hd{color:var(--hc,var(--tx));text-shadow:var(--hs,none)}.sub.hd,.lnk.hd{color:var(--hm,var(--mut))}
 .sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);padding:0}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.srow input[type=range]{width:55%}
-#st{min-height:22px;font-size:14px;text-align:center}
+#st{min-height:16px}
 #log{font-size:13px;color:var(--mut);max-height:120px;overflow:auto;margin:0;padding-left:16px}
 </style>
 </head>
 <body>
-<h1 class="hd">📻 INDOVWT</h1>
-<div class="sub hd">Walkie talkie antar perangkat</div>
-<div style="display:flex;gap:18px;margin:-8px 0 10px"><button class="lnk hd" id="bgb" style="margin:0">🎨 Ganti latar</button><button class="lnk hd" id="spb" style="margin:0">⚙️ Pengaturan</button></div>
-<div class="card" id="bgp" style="display:none"><div class="sub" style="margin:0 0 8px">Latar aplikasi</div><div id="bgs" style="display:flex;gap:8px;flex-wrap:wrap"></div><div style="margin-top:10px"><label class="sm" style="display:inline-block">🖼️ Foto sendiri<input type="file" accept="image/*" id="bgf" hidden></label></div></div>
-
-<div class="card">
-  <div class="row">
-    <button class="btn" id="dn" aria-label="Chanel turun">−</button>
-    <div><div class="ch" id="ch">1</div><div class="sub" style="text-align:center;margin:0">CHANEL</div></div>
-    <button class="btn" id="up" aria-label="Chanel naik">+</button>
+<div class="top"><div><b>IndoVWT</b><small>VIRTUAL WALKIE TALKIE</small></div><label class="tg" title="Daya"><input type="checkbox" id="pw" checked><span></span></label></div>
+<div class="dev">
+  <div class="lcd" id="lcd">
+    <div class="lr"><span id="stx">☆</span><span class="sig" id="sig"><i></i><i></i><i></i><i></i></span></div>
+    <div class="lr" style="align-items:flex-end"><div><span class="chl">CH</span><span class="chn" id="ch">01</span></div><div class="usr">👤 <b id="pcnt">00</b></div></div>
+    <div class="lt" id="st">Siap.</div>
+    <div class="lt"><span class="dot" id="dot"></span><span id="cn">Menghubungkan…</span></div>
   </div>
-  <div class="sub" style="text-align:center;margin:10px 0 0"><span class="dot" id="dot"></span><span id="cn">Menghubungkan…</span></div>
+  <div class="ctl"><button class="kb" id="scn">Scan</button><div class="dp"><button class="kb ar" id="up" aria-label="Chanel naik">▲</button><button class="kb ar" id="dn" aria-label="Chanel turun">▼</button></div><button class="kb" id="spb">Set</button></div>
+  <button id="ptt" disabled>PTT</button>
+  <button class="lnk" id="rp" disabled style="color:#ccc;display:block;margin:8px auto 0">↺ Ulang pesan terakhir</button>
 </div>
 
-<div class="card" id="sp" style="display:none">
+<div id="setbox" style="display:none;width:100%;max-width:380px">
+<button class="sm" id="bgb" style="margin-bottom:10px">🎨 Ganti latar</button>
+<div class="card" id="bgp" style="display:none"><div class="sub" style="margin:0 0 8px">Latar aplikasi</div><div id="bgs" style="display:flex;gap:8px;flex-wrap:wrap"></div><div style="margin-top:10px"><label class="sm" style="display:inline-block">🖼️ Foto sendiri<input type="file" accept="image/*" id="bgf" hidden></label></div></div>
+
+<div class="card"><div class="row"><label class="av" id="avl" title="Foto profil"><input type="file" accept="image/*" id="pf" hidden><span id="avt">📷</span></label><input class="inp" id="nm" placeholder="Nama panggilan" maxlength="16" autocomplete="off"><input class="inp" id="pin" placeholder="PIN chanel (opsional)" maxlength="12" inputmode="numeric" autocomplete="off"></div></div>
+
+<div class="card" id="sp">
   <div class="sub" style="margin:0 0 6px">Pengaturan</div>
   <label class="srow">Volume pesan masuk <input type="range" id="s_vol" min="0" max="1" step="0.1"></label>
   <label class="srow">Bunyi bip <input type="checkbox" id="s_bip"></label>
@@ -62,7 +74,7 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <button class="sm" id="s_rs" style="margin-top:8px">Atur ulang pengaturan</button>
 </div>
 
-<div class="card"><div class="row"><label class="av" id="avl" title="Foto profil"><input type="file" accept="image/*" id="pf" hidden><span id="avt">📷</span></label><input class="inp" id="nm" placeholder="Nama panggilan" maxlength="16" autocomplete="off"><input class="inp" id="pin" placeholder="PIN chanel (opsional)" maxlength="12" inputmode="numeric" autocomplete="off"></div></div>
+</div>
 
 <div class="card" id="pn">
   <div class="row"><input class="inp" id="oc" placeholder="Kode operator" maxlength="20" autocomplete="off"><button class="sm" id="ob">Jadi operator</button></div>
@@ -72,12 +84,6 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <ul class="pl" id="pl"></ul>
   <div class="sub" id="kc" style="margin:10px 0 0;display:none"></div>
   <ul class="pl" id="kl"></ul>
-</div>
-
-<div class="card" style="display:flex;flex-direction:column;align-items:center">
-  <button id="ptt" disabled>TAHAN<br>UNTUK BICARA</button>
-  <div id="st">Siap.</div>
-  <button class="lnk" id="rp" disabled>↺ Ulang pesan terakhir</button>
 </div>
 
 <div class="card"><ul id="log"><li>Belum ada aktivitas.</li></ul></div>
@@ -104,6 +110,7 @@ let ch=1,room="1",ctl={},kicked=false,q=[],busy=false,last=null,rec=null,chunks=
 
 var SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true};
 try{Object.assign(SET,JSON.parse(localStorage.getItem("indovwt_set")||"{}"))}catch(e){}
+var off=false,scanT=null;
 function st(t){$("st").textContent=t}
 function log(t){var l=$("log");if(l.children.length===1&&l.firstChild.textContent==="Belum ada aktivitas.")l.innerHTML="";var li=document.createElement("li");li.textContent=new Date().toLocaleTimeString("id-ID")+" – "+t;l.insertBefore(li,l.firstChild);while(l.children.length>20)l.removeChild(l.lastChild)}
 function beep(f,d){if(!SET.bip)return;try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},d)}catch(e){}}
@@ -111,11 +118,11 @@ function setCn(){
   var lock=$("pin").value.trim()?"🔒 ":"";
   $("dot").className="dot"+(online?" on":"");
   $("cn").textContent=online?(lock+"Terhubung · "+peers.size+" perangkat di chanel"):(db?"Menyambung…":"Mode lokal (uji rekam & putar)");
-  $("ptt").disabled=kicked;
+  $("ptt").disabled=kicked||off;$("pcnt").textContent=String(peers.size).padStart(2,"0");$("sig").className="sig"+(online&&!off?" on":"");if(off)$("cn").textContent="Perangkat mati";
 }
 
 function announce(){
-  if(!db||!online)return;
+  if(!db||!online||off)return;
   const r=ref(db,"kanal/"+room+"/p_"+me);
   set(r,{t:Date.now(),d:"p",n:nm(),ph:photo}).catch(function(){});
   onDisconnect(r).remove();
@@ -127,6 +134,7 @@ async function join(){
   unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];
   if(myPresence){const old=myPresence;myPresence=null;try{onDisconnect(old).cancel();remove(old)}catch(e){}}
   stopKick();peers=new Map();ctl={};kicked=false;setCn();render();
+  if(off){st("⏻ Perangkat dimatikan");return}
   if(!db)return;
   const pv=$("pin").value.trim();
   room=ch+(pv?"_"+await hashPin(pv):"");
@@ -197,7 +205,7 @@ function ctlChg(){
 }
 function btn(t,f){var b=document.createElement("button");b.className="sm";b.textContent=t;b.onclick=f;return b}
 function render(){
-  const r=role(me),ul=$("pl");
+  const r=role(me),ul=$("pl");$("stx").textContent=r?"★":"☆";
   $("ro").textContent=r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
   $("ob").style.display=r==="op"?"none":"";$("oc").style.display=r==="op"?"none":"";
   const md=$("md");md.style.display=r?"":"none";
@@ -235,8 +243,8 @@ $("ob").onclick=async function(){
   else{st("Kode operator salah");log("Kode operator salah")}
   $("oc").value="";
 };
-function chg(d){ch=Math.min(99,Math.max(1,ch+d));$("ch").textContent=ch;join()}
-$("up").onclick=function(){chg(1)};$("dn").onclick=function(){chg(-1)};
+function chg(d){ch=Math.min(99,Math.max(1,ch+d));$("ch").textContent=String(ch).padStart(2,"0");join()}
+$("up").onclick=function(){stopScan();chg(1)};$("dn").onclick=function(){stopScan();chg(-1)};
 
 var BGS=[["Bawaan",""],["Biru","#1d3557"],["Hijau","#2d6a4f"],["Ungu","#5a189a"],["Hitam","#111111"],["Senja","linear-gradient(135deg,#ff9a76,#c8102e)"],["Laut","linear-gradient(135deg,#2193b0,#6dd5ed)"]];
 function applyBg(b){
@@ -254,7 +262,7 @@ function applySet(){
   var d=document.documentElement;
   if(SET.th==="auto")d.removeAttribute("data-theme");else d.setAttribute("data-theme",SET.th);
   $("log").parentNode.style.display=SET.lg?"":"none";
-  if(!rec)$("ptt").innerHTML=SET.ptt==="tap"?"KETUK<br>UNTUK BICARA":"TAHAN<br>UNTUK BICARA";
+  if(!rec)$("ptt").innerHTML="PTT<small>"+(SET.ptt==="tap"?"ketuk untuk bicara":"tahan untuk bicara")+"</small>";
 }
 function syncSet(){$("s_vol").value=SET.vol;$("s_bip").checked=!!SET.bip;$("s_vib").checked=!!SET.vib;$("s_ptt").value=SET.ptt;$("s_lim").value=String(SET.lim);$("s_th").value=SET.th;$("s_lg").checked=!!SET.lg}
 function saveSet(){try{localStorage.setItem("indovwt_set",JSON.stringify(SET))}catch(e){}applySet()}
@@ -266,8 +274,16 @@ $("s_lim").onchange=function(){SET.lim=+this.value;saveSet()};
 $("s_th").onchange=function(){SET.th=this.value;saveSet()};
 $("s_lg").onchange=function(){SET.lg=this.checked;saveSet()};
 $("s_rs").onclick=function(){SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true};saveSet();syncSet()};
-$("spb").onclick=function(){var c=$("sp");c.style.display=c.style.display==="none"?"":"none"};
+$("spb").onclick=function(){var c=$("setbox");c.style.display=c.style.display==="none"?"":"none"};
 syncSet();applySet();
+function stopScan(){if(scanT){clearInterval(scanT);scanT=null;$("scn").classList.remove("on")}}
+$("scn").onclick=function(){
+  if(scanT){stopScan();st("Pindai dihentikan");return}
+  if(off)return;
+  st("🔍 Memindai chanel…");$("scn").classList.add("on");
+  scanT=setInterval(function(){if(peers.size>1){stopScan();st("📡 Ditemukan di chanel "+ch);return}chg(ch>=99?-98:1)},3000);
+};
+$("pw").onchange=function(){off=!this.checked;stopScan();$("lcd").classList.toggle("off",off);join();if(!off)st("Siap.")};
 function b64(buf){var s="",u=new Uint8Array(buf);for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 function play(b64s,mime,r,fq){
   var bin=atob(b64s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);

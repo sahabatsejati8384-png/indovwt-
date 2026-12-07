@@ -133,6 +133,8 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
 </div>
 
 <div class="card" id="pn">
+  <button class="phd" id="pnh" type="button" style="color:var(--tx);padding-bottom:0"><span>⚙️ Panel operator &amp; aktivitas</span><span id="pnc">▸</span></button>
+  <div id="pnb" style="display:none;margin-top:8px">
   <div class="row"><input class="inp" id="oc" placeholder="Kode operator" maxlength="20" autocomplete="off"><button class="sm" id="ob">Jadi operator</button></div>
   <div class="sub" id="ro" style="margin:8px 0 0"></div>
   <button class="sm" id="md" style="display:none;margin-top:8px"></button>
@@ -144,9 +146,9 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <div class="row" id="cnr" style="display:none;margin-top:8px"><input class="inp" id="cnm" placeholder="Nama chanel (kosong = hapus)" maxlength="20" autocomplete="off"><button class="sm" id="cnb">Simpan nama</button></div>
   <div class="sub" id="kc" style="margin:10px 0 0;display:none"></div>
   <ul class="pl" id="kl"></ul>
+  <ul id="log" style="margin-top:12px"><li>Belum ada aktivitas.</li></ul>
+  </div>
 </div>
-
-<div class="card"><ul id="log"><li>Belum ada aktivitas.</li></ul></div>
 
 <div class="pv" id="pv"><div class="pvc"><div class="pvb" id="pvb"></div><div class="pvn" id="pvn"></div><div class="pvr" id="pvr"></div><div class="pvh" id="pvh"></div></div></div>
 
@@ -284,6 +286,7 @@ $("pv").onclick=function(){this.classList.remove("on")};
 $("hav").onclick=function(){showPhoto(nm(),photo,"Anda")};
 $("spk").onclick=function(){if(spkSrc)showPhoto(spkNm,spkPh,"Sedang berbicara")};
 $("nm").onchange=function(){sv();announce();hdr()};
+$("pnh").onclick=function(){var b=$("pnb"),h=b.style.display==="none";b.style.display=h?"":"none";$("pnc").textContent=h?"▾":"▸"};
 $("phd").onclick=function(){var l=$("pl"),h=l.style.display==="none";l.style.display=h?"":"none";$("phc").textContent=h?"▾":"▸"};
 var photo="";try{photo=localStorage.getItem("indovwt_ph")||""}catch(e){}
 function paintMe(){var l=$("avl"),o=l.querySelector("img");if(o)o.remove();$("avt").style.display=photo?"none":"";if(photo){var i=document.createElement("img");i.src=photo;l.appendChild(i)}}

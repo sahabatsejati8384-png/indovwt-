@@ -175,7 +175,7 @@ function dispCh(){$("ch").textContent=staf?"ST":reg?"R"+String(reg).padStart(2,"
 function chLabel(){return staf?"STAF":reg?"REG "+PROV[reg-1][1]:"CH "+String(ch).padStart(2,"0")}
 function gop(id){return !!G["c_gop_"+id]}
 function glocked(){return !!G.c_glock}
-function gw(k,v){if(!db||!online)return;const r=ref(db,"kanal/reg_all/"+k);(v?set(r,Object.assign({t:Date.now()},v)):remove(r)).catch(function(e){log("Aksi gagal: "+((e&&e.code)||"ditolak server"))})}
+function gw(k,v){if(!db||!online)return Promise.resolve(false);const r=ref(db,"kanal/reg_all/"+k);return (v?set(r,Object.assign({t:Date.now(),d:"c"},v)):remove(r)).then(function(){return true},function(e){log("Aksi gagal: "+((e&&e.code)||"ditolak server"));return false})}
 function gChg(){setCn();render()}
 function watchG(){try{const b=ref(db,"kanal/reg_all"),f=function(s){G[s.key]=s.val();gChg()};onChildAdded(b,f);onChildChanged(b,f);onChildRemoved(b,function(s){delete G[s.key];gChg()})}catch(e){}}
 let ch=1,room="1",ctl={},kicked=false,q=[],busy=false,last=null,rec=null,chunks=[],stream=null,online=false,peers=new Map(),unsubs=[],myPresence=null,joinTok=0,limitT=null;
@@ -338,7 +338,7 @@ function render(){
   $("cnr").style.display=can(me,"name")?"flex":"none";
   $("rg").textContent=reg?"↩ Keluar dari Chanel Regional":"🗺️ Chanel Regional (38 provinsi)";
   $("rgs").style.display=reg?"":"none";if(reg)$("rgs").value=String(reg);
-  const rgl=$("rgl");rgl.style.display=gop(me)?"":"none";rgl.textContent=glocked()?"🔒 Semua chanel regional TERKUNCI (ketuk untuk buka)":"🔓 Kunci otomatis semua chanel regional";delete rgl.dataset.ok;
+  const rgl=$("rgl");rgl.style.display="";rgl.style.opacity=gop(me)?"":".5";rgl.textContent=!gop(me)?(glocked()?"🔒 Semua chanel regional terkunci · khusus operator utama":"🔓 Kunci semua chanel regional · khusus operator utama"):glocked()?"🔒 Semua chanel regional TERKUNCI (ketuk untuk buka)":"🔓 Kunci otomatis semua chanel regional";delete rgl.dataset.ok;
   if(online&&roomOp(me)&&!gop(me)&&!gReg){gReg=1;gw("c_gop_"+me,{n:nm()})}
   if(document.activeElement!==$("cnm"))$("cnm").value=cname();
   const md=$("md");md.style.display=r&&can(me,"mode")?"":"none";
@@ -425,7 +425,7 @@ $("cnb").onclick=function(){
 $("ob").onclick=async function(){
   const c=$("oc").value.trim().toUpperCase();
   if(!c||!db||!online){st("Butuh koneksi dan kode operator");return}
-  if(await mh(c)===MASTER){if(!reg)cw("c_op",{id:me});gw("c_gop_"+me,{n:nm()});log("Menjadi operator utama")}
+  if(await mh(c)===MASTER){cw("c_op",{id:me});G["c_gop_"+me]={n:nm()};render();const ok=await gw("c_gop_"+me,{n:nm()});if(!ok)delete G["c_gop_"+me];render();log(ok?"Menjadi operator utama (semua chanel regional)":"Menjadi operator chanel ini; status operator utama regional ditolak server")}
   else{st("Kode operator salah");log("Kode operator salah")}
   $("oc").value="";
 };
@@ -433,7 +433,7 @@ function chg(d){if(reg){reg=((reg-1+(d>0?1:-1)+PROV.length)%PROV.length)+1;lastR
 (function(){var s=$("rgs");PROV.forEach(function(p,i){var o=document.createElement("option");o.value=String(i+1);o.textContent=String(i+1).padStart(2,"0")+" · "+p[1];s.appendChild(o)})})();
 $("rg").onclick=function(){stopScan();if(reg){reg=0}else{staf=false;reg=lastReg||1}dispCh();join()};
 $("rgs").onchange=function(){reg=+this.value||1;lastReg=reg;dispCh();join()};
-$("rgl").onclick=function(){var b=this;if(!gop(me))return;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Yakin? Ketuk lagi";setTimeout(function(){if(b.isConnected&&b.dataset.ok)render()},3000);return}delete b.dataset.ok;if(glocked()){gw("c_glock",null);log("Semua chanel regional dibuka")}else{gw("c_glock",{by:nm()});log("Semua chanel regional dikunci")}};
+$("rgl").onclick=function(){var b=this;if(!gop(me)){st("Masukkan kode operator di atas, lalu ketuk Jadi operator utama");return}if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Yakin? Ketuk lagi";setTimeout(function(){if(b.isConnected&&b.dataset.ok)render()},3000);return}delete b.dataset.ok;if(glocked()){gw("c_glock",null);log("Semua chanel regional dibuka")}else{gw("c_glock",{by:nm()});log("Semua chanel regional dikunci")}};
 $("up").onclick=function(){stopScan();chg(1)};$("dn").onclick=function(){stopScan();chg(-1)};
 
 var BGS=[["Bawaan",""],["Biru","#1d3557"],["Hijau","#2d6a4f"],["Ungu","#5a189a"],["Hitam","#111111"],["Senja","linear-gradient(135deg,#ff9a76,#c8102e)"],["Laut","linear-gradient(135deg,#2193b0,#6dd5ed)"]];

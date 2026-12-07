@@ -117,7 +117,6 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getDatabase,ref,push,set,remove,get,onChildAdded,onChildRemoved,onChildChanged,onValue,onDisconnect} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
 const firebaseConfig={
@@ -129,8 +128,8 @@ const firebaseConfig={
   messagingSenderId:"910140239903",
   appId:"1:910140239903:web:29ffff5143a9e0eebbe52a"
 };
-let db=null,auth=null;
-try{const app=initializeApp(firebaseConfig);db=getDatabase(app);auth=getAuth(app)}catch(e){}
+let db=null,fbApp=null;
+try{fbApp=initializeApp(firebaseConfig);db=getDatabase(fbApp)}catch(e){}
 
 const $=i=>document.getElementById(i);
 let me=(function(){var r=Math.random().toString(36).slice(2,10);try{var x=localStorage.getItem("indovwt_id");if(!x){x=r;localStorage.setItem("indovwt_id",x)}return x}catch(e){return r}})();
@@ -489,9 +488,13 @@ p.addEventListener("contextmenu",function(e){e.preventDefault()});
 
 setCn();
 (async function boot(){
-  if(db&&auth){
-    try{const c=await signInAnonymously(auth);me=c.user.uid}
-    catch(e){db=null;setCn();st("Login Firebase gagal: aktifkan Anonymous di Authentication");log("Login anonim gagal: "+((e&&e.code)||"error"))}
+  if(db&&fbApp){
+    const tmo=function(ms){return new Promise(function(_,rj){setTimeout(function(){rj({code:"timeout"})},ms)})};
+    try{
+      const m=await Promise.race([import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),tmo(10000)]);
+      const c=await Promise.race([m.signInAnonymously(m.getAuth(fbApp)),tmo(10000)]);
+      me=c.user.uid;
+    }catch(e){db=null;setCn();st("Login Firebase gagal ("+((e&&e.code)||"error")+")");log("Login anonim gagal: "+((e&&e.code)||(e&&e.message)||"error"))}
   }
   if(db){
     onValue(ref(db,".info/connected"),function(s){online=!!s.val();if(online)announce();setCn()});

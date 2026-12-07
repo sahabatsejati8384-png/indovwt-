@@ -54,6 +54,10 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
 .lcd.mini{margin-top:10px;padding:6px 10px}.lcd.mini .chn{font-size:30px}.lcd.mini .chl{font-size:14px}.lcd.mini .usr{font-size:16px}
 #ptt{margin-top:12px;border-radius:40px;height:92px;background:linear-gradient(#0c4a14,#06260a);border:2px solid #02150a;color:#9aa89c;text-shadow:0 1px 0 #000}
 #ptt.tx{color:#fff}
+.panel .pl .perm{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;width:100%;padding:6px 10px 10px;background:#f3f3ee;border-top:1px dashed #bbb}
+.panel .pl .perm .pt{grid-column:1/-1;font-size:12px;font-weight:700;color:#333;text-transform:uppercase;letter-spacing:.5px}
+.panel .pl .perm label{display:flex;align-items:center;gap:6px;font-size:13px;color:#111}
+.panel .pl .perm input{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -113,6 +117,7 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getDatabase,ref,push,set,remove,get,onChildAdded,onChildRemoved,onChildChanged,onValue,onDisconnect} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
 const firebaseConfig={
@@ -124,11 +129,11 @@ const firebaseConfig={
   messagingSenderId:"910140239903",
   appId:"1:910140239903:web:29ffff5143a9e0eebbe52a"
 };
-let db=null;
-try{db=getDatabase(initializeApp(firebaseConfig))}catch(e){}
+let db=null,auth=null;
+try{const app=initializeApp(firebaseConfig);db=getDatabase(app);auth=getAuth(app)}catch(e){}
 
 const $=i=>document.getElementById(i);
-const me=(function(){var r=Math.random().toString(36).slice(2,10);try{var x=localStorage.getItem("indovwt_id");if(!x){x=r;localStorage.setItem("indovwt_id",x)}return x}catch(e){return r}})();
+let me=(function(){var r=Math.random().toString(36).slice(2,10);try{var x=localStorage.getItem("indovwt_id");if(!x){x=r;localStorage.setItem("indovwt_id",x)}return x}catch(e){return r}})();
 var staf=false,stafRet=1;
 let ch=1,room="1",ctl={},kicked=false,q=[],busy=false,last=null,rec=null,chunks=[],stream=null,online=false,peers=new Map(),unsubs=[],myPresence=null,joinTok=0,limitT=null;
 
@@ -212,6 +217,15 @@ function paintMe(){var l=$("avl"),o=l.querySelector("img");if(o)o.remove();$("av
 paintMe();
 $("pf").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=56;var x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,56,56);photo=c.toDataURL("image/jpeg",.6);try{localStorage.setItem("indovwt_ph",photo)}catch(e){}paintMe();announce()};im.src=rd.result};rd.readAsDataURL(f);this.value=""};$("pin").onchange=function(){join()};
 function role(id){return (ctl.c_op&&ctl.c_op.id===id)||ctl["c_opx_"+id]?"op":(ctl["c_mod_"+id]?"mod":"")}
+var PERMS=[["appointOp","Pilih operator"],["revokeOp","Cabut operator"],["appointMod","Pilih moderator"],["revokeMod","Cabut moderator"],["mute","Bisukan anggota"],["kick","Keluarkan anggota"],["allow","Izinkan masuk"],["lock","Kunci/buka chanel"],["mode","Mode siaran"],["name","Ubah nama chanel"]],openP={};
+function can(id,k){
+  if(mainOp(id))return true;
+  var o=ctl["c_opx_"+id];
+  if(o){if(o.p&&typeof o.p==="object")return !!o.p[k];return ["appointMod","revokeMod","mute","kick","allow","lock","mode","name"].indexOf(k)>=0}
+  if(ctl["c_mod_"+id])return ["mute","kick","allow","mode"].indexOf(k)>=0;
+  return false;
+}
+function permObj(src){var p={};PERMS.forEach(function(x){p[x[0]]=src&&src[x[0]]?1:0});return p}
 function mainOp(id){return !!(ctl.c_op&&ctl.c_op.id===id)}
 function locked(){return !!ctl.c_lock}
 function allowedIn(id){return !!role(id)||!!ctl["c_ok_"+id]}
@@ -247,14 +261,15 @@ function render(){
   const r=role(me),ul=$("pl");$("stx").textContent=r?"★":"☆";
   $("ro").textContent=staf?"🛡️ Chanel Staf (khusus operator & moderator)":r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
   $("ob").style.display=mainOp(me)?"none":"";$("oc").style.display=mainOp(me)?"none":"";$("ob").textContent=r==="op"?"Jadi operator utama":"Jadi operator";
-  $("cnr").style.display=r==="op"?"flex":"none";
+  $("cnr").style.display=can(me,"name")?"flex":"none";
   if(document.activeElement!==$("cnm"))$("cnm").value=cname();
-  const md=$("md");md.style.display=r?"":"none";
+  const md=$("md");md.style.display=r&&can(me,"mode")?"":"none";
   md.textContent=modeOps()?"📡 Mode siaran: AKTIF (ketuk untuk matikan)":"📡 Mode siaran: nonaktif (ketuk untuk aktifkan)";
-  md.onclick=function(){cw("c_mode",{v:modeOps()?"off":"ops"})};
-  const lk=$("lk");lk.style.display=r==="op"?"":"none";
+  md.onclick=function(){if(!can(me,"mode"))return;cw("c_mode",{v:modeOps()?"off":"ops"})};
+  const lk=$("lk");lk.style.display=can(me,"lock")?"":"none";
   lk.textContent=locked()?"🔒 Chanel terkunci (ketuk untuk buka)":"🔓 Chanel terbuka (ketuk untuk kunci)";
   lk.onclick=function(){
+    if(!can(me,"lock"))return;
     if(locked()){cw("c_lock",null);Object.keys(ctl).forEach(function(x){if(x.indexOf("c_ok_")===0)cw(x,null)});log("Chanel dibuka")}
     else{peers.forEach(function(pv,pk){var pid=pk.slice(2);if(pid!==me)cw("c_ok_"+pid,{t:Date.now()})});cw("c_lock",{t:Date.now()});log("Chanel dikunci")}
   };
@@ -275,26 +290,38 @@ function render(){
     if(v&&typeof v.ph==="string"&&v.ph.indexOf("data:image/jpeg;base64,")===0&&v.ph.length<8000){const im=document.createElement("img");im.src=v.ph;av.appendChild(im)}else{av.textContent=((v&&v.n)||"A").charAt(0).toUpperCase()}
     if(rl){const sb=document.createElement("span");sb.className="st2";sb.textContent=rl==="op"?"★":"🛡";av.appendChild(sb)}
     li.appendChild(av);li.appendChild(bd);
-    if(r&&id!==me&&rl!=="op"&&(r==="op"||!rl)){
-      const ac=document.createElement("div");ac.className="acts";
-      if(locked()&&!allowedIn(id))ac.appendChild(btn("Izinkan masuk",function(){cw("c_ok_"+id,{t:Date.now()});log("Mengizinkan "+((v&&v.n)||"Anonim")+" masuk")}));
-      ac.appendChild(btn(ctl["c_mute_"+id]?"Suarakan":"Bisukan",function(){cw("c_mute_"+id,ctl["c_mute_"+id]?null:{t:Date.now()})}));
-      ac.appendChild(btn("Keluarkan",function(){cw("c_kick_"+id,{t:Date.now(),n:(v&&v.n)||"Anonim"})}));
-      if(r==="op"){
-        ac.appendChild(btn(rl?"Cabut mod":"Jadi mod",function(){cw("c_mod_"+id,rl?null:{t:Date.now()});log((rl?"Mencabut moderator ":"Menjadikan moderator ")+((v&&v.n)||"Anonim"))}));
-        ac.appendChild(btn2("Jadi operator",function(){
-          cw("c_opx_"+id,{t:Date.now(),n:(v&&v.n)||"Anonim"});
-          if(rl)cw("c_mod_"+id,null);
-          log("Menjadikan "+((v&&v.n)||"Anonim")+" operator");
-        }));
-      }
-      li.appendChild(ac);
-    }else if(r==="op"&&id!==me&&rl==="op"&&!mainOp(id)){
-      const ac=document.createElement("div");ac.className="acts";
-      ac.appendChild(btn2("Cabut operator",function(){
-        cw("c_opx_"+id,null);log("Mencabut operator "+((v&&v.n)||"Anonim"));
+    if(r&&id!==me&&!mainOp(id)){
+      const ac=document.createElement("div"),nmv=(v&&v.n)||"Anonim";ac.className="acts";
+      const tOK=mainOp(me)||(rl!=="op"&&(r==="op"||!rl));
+      if(tOK&&can(me,"allow")&&locked()&&!allowedIn(id))ac.appendChild(btn("Izinkan masuk",function(){cw("c_ok_"+id,{t:Date.now()});log("Mengizinkan "+nmv+" masuk")}));
+      if(tOK&&can(me,"mute"))ac.appendChild(btn(ctl["c_mute_"+id]?"Suarakan":"Bisukan",function(){cw("c_mute_"+id,ctl["c_mute_"+id]?null:{t:Date.now()});log((ctl["c_mute_"+id]?"Menyuarakan ":"Membisukan ")+nmv)}));
+      if(tOK&&can(me,"kick"))ac.appendChild(btn("Keluarkan",function(){cw("c_kick_"+id,{t:Date.now(),n:nmv})}));
+      if(rl==="mod"&&can(me,"revokeMod"))ac.appendChild(btn("Cabut mod",function(){cw("c_mod_"+id,null);log("Mencabut moderator "+nmv)}));
+      if(!rl&&can(me,"appointMod"))ac.appendChild(btn("Jadi mod",function(){cw("c_mod_"+id,{t:Date.now()});log("Menjadikan moderator "+nmv)}));
+      if(rl!=="op"&&can(me,"appointOp"))ac.appendChild(btn2("Jadi operator",function(){
+        cw("c_opx_"+id,{t:Date.now(),n:nmv,p:permObj(null)});
+        if(rl)cw("c_mod_"+id,null);
+        if(mainOp(me))openP[id]=1;
+        log("Menjadikan "+nmv+" operator");
       }));
-      li.appendChild(ac);
+      if(rl==="op"&&can(me,"revokeOp"))ac.appendChild(btn2("Cabut operator",function(){
+        cw("c_opx_"+id,null);delete openP[id];log("Mencabut operator "+nmv);
+      }));
+      if(rl==="op"&&mainOp(me))ac.appendChild(btn(openP[id]?"▴ Hak":"⚙ Hak",function(){if(openP[id])delete openP[id];else openP[id]=1;render()}));
+      if(ac.children.length)li.appendChild(ac);
+      if(rl==="op"&&mainOp(me)&&openP[id]){
+        const pf=document.createElement("div"),cur=ctl["c_opx_"+id]||{},base=cur.p&&typeof cur.p==="object"?cur.p:permObj({appointMod:1,revokeMod:1,mute:1,kick:1,allow:1,lock:1,mode:1,name:1});
+        pf.className="perm";const pt=document.createElement("span");pt.className="pt";pt.textContent="Hak operator: "+nmv;pf.appendChild(pt);
+        PERMS.forEach(function(x){
+          const lb=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=!!base[x[0]];cb.dataset.k=x[0];
+          cb.onchange=function(){
+            const np={};pf.querySelectorAll("input").forEach(function(i){np[i.dataset.k]=i.checked?1:0});
+            cw("c_opx_"+id,{n:cur.n||nmv,p:permObj(np)});log("Hak "+nmv+": "+x[1]+(cb.checked?" ✔":" ✘"));
+          };
+          lb.appendChild(cb);lb.appendChild(document.createTextNode(x[1]));pf.appendChild(lb);
+        });
+        li.appendChild(pf);
+      }
     }
     ul.appendChild(li);
   });
@@ -311,7 +338,7 @@ function render(){
 const MASTER="f145e2d180b5f626639058489cb5ee9c3a8d75323c1b018d191d921583d70e7c";
 async function mh(x){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("indovwt-master:"+x));return Array.from(new Uint8Array(b)).map(function(v){return v.toString(16).padStart(2,"0")}).join("")}catch(e){return""}}
 $("cnb").onclick=function(){
-  if(role(me)!=="op"){st("Hanya operator yang bisa mengubah nama chanel");return}
+  if(!can(me,"name")){st("Anda tidak punya hak mengubah nama chanel");return}
   const v=$("cnm").value.trim().slice(0,20);
   cw("c_name",v?{n:v}:null);log(v?"Nama chanel: "+v:"Nama chanel dihapus");
 };
@@ -461,10 +488,16 @@ p.addEventListener("pointerdown",function(e){e.preventDefault();if(SET.ptt==="ta
 p.addEventListener("contextmenu",function(e){e.preventDefault()});
 
 setCn();
-if(db){
-  onValue(ref(db,".info/connected"),function(s){online=!!s.val();if(online)announce();setCn()});
-}
-join();
+(async function boot(){
+  if(db&&auth){
+    try{const c=await signInAnonymously(auth);me=c.user.uid}
+    catch(e){db=null;setCn();st("Login Firebase gagal: aktifkan Anonymous di Authentication");log("Login anonim gagal: "+((e&&e.code)||"error"))}
+  }
+  if(db){
+    onValue(ref(db,".info/connected"),function(s){online=!!s.val();if(online)announce();setCn()});
+  }
+  join();
+})();
 </script>
 </body>
 </html>

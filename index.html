@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Indovwt – Walkie Talkie</title>
 <style>
-:root{--bg:#f4efe4;--card:#fffdf8;--tx:#1b1812;--mut:#7a7261;--ac:#c8102e;--ok:#1fb27a;--bd:#e3d9c0;--g1:#f2d98a;--g2:#c9a24a;--g3:#8a6a1f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0d;--card:#15151a;--tx:#f3ecd8;--mut:#a39c88;--bd:#2c2a30}}
+:root{--bg:#0a0a0d;--card:#15151a;--tx:#f3ecd8;--mut:#a39c88;--ac:#c8102e;--ok:#1fb27a;--bd:#2c2a30;--g1:#f2d98a;--g2:#c9a24a;--g3:#8a6a1f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{--bg:#f4efe4;--card:#fffdf8;--tx:#1b1812;--mut:#7a7261;--bd:#e3d9c0}
 :root[data-theme="dark"]{--bg:#0a0a0d;--card:#15151a;--tx:#f3ecd8;--mut:#a39c88;--bd:#2c2a30}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%}
 body{background:radial-gradient(120% 70% at 50% -10%,rgba(201,162,74,.22),transparent 62%),var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px}
@@ -138,6 +138,9 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <button class="sm" id="md" style="display:none;margin-top:8px"></button>
   <button class="sm" id="lk" style="display:none;margin-top:8px"></button>
   <button class="sm" id="sf" style="display:none;margin-top:8px"></button>
+  <button class="sm" id="rg" style="margin-top:8px"></button>
+  <select class="sm" id="rgs" style="display:none;margin-top:8px;width:100%"></select>
+  <button class="sm" id="rgl" style="display:none;margin-top:8px"></button>
   <div class="row" id="cnr" style="display:none;margin-top:8px"><input class="inp" id="cnm" placeholder="Nama chanel (kosong = hapus)" maxlength="20" autocomplete="off"><button class="sm" id="cnb">Simpan nama</button></div>
   <div class="sub" id="kc" style="margin:10px 0 0;display:none"></div>
   <ul class="pl" id="kl"></ul>
@@ -166,6 +169,15 @@ try{fbApp=initializeApp(firebaseConfig);db=getDatabase(fbApp)}catch(e){}
 const $=i=>document.getElementById(i);
 let me=(function(){var r=Math.random().toString(36).slice(2,10);try{var x=localStorage.getItem("indovwt_id");if(!x){x=r;localStorage.setItem("indovwt_id",x)}return x}catch(e){return r}})();
 var staf=false,stafRet=1;
+const PROV=[["11","Aceh"],["12","Sumatera Utara"],["13","Sumatera Barat"],["14","Riau"],["15","Jambi"],["16","Sumatera Selatan"],["17","Bengkulu"],["18","Lampung"],["19","Kep. Bangka Belitung"],["21","Kepulauan Riau"],["31","DKI Jakarta"],["32","Jawa Barat"],["33","Jawa Tengah"],["34","DI Yogyakarta"],["35","Jawa Timur"],["36","Banten"],["51","Bali"],["52","Nusa Tenggara Barat"],["53","Nusa Tenggara Timur"],["61","Kalimantan Barat"],["62","Kalimantan Tengah"],["63","Kalimantan Selatan"],["64","Kalimantan Timur"],["65","Kalimantan Utara"],["71","Sulawesi Utara"],["72","Sulawesi Tengah"],["73","Sulawesi Selatan"],["74","Sulawesi Tenggara"],["75","Gorontalo"],["76","Sulawesi Barat"],["81","Maluku"],["82","Maluku Utara"],["91","Papua"],["92","Papua Barat"],["93","Papua Selatan"],["94","Papua Tengah"],["95","Papua Pegunungan"],["96","Papua Barat Daya"]];
+var reg=0,lastReg=1,G={},gReg=0;
+function dispCh(){$("ch").textContent=staf?"ST":reg?"R"+String(reg).padStart(2,"0"):String(ch).padStart(2,"0")}
+function chLabel(){return staf?"STAF":reg?"REG "+PROV[reg-1][1]:"CH "+String(ch).padStart(2,"0")}
+function gop(id){return !!G["c_gop_"+id]}
+function glocked(){return !!G.c_glock}
+function gw(k,v){if(!db||!online)return;const r=ref(db,"kanal/reg_all/"+k);(v?set(r,Object.assign({t:Date.now()},v)):remove(r)).catch(function(e){log("Aksi gagal: "+((e&&e.code)||"ditolak server"))})}
+function gChg(){setCn();render()}
+function watchG(){try{const b=ref(db,"kanal/reg_all"),f=function(s){G[s.key]=s.val();gChg()};onChildAdded(b,f);onChildChanged(b,f);onChildRemoved(b,function(s){delete G[s.key];gChg()})}catch(e){}}
 let ch=1,room="1",ctl={},kicked=false,q=[],busy=false,last=null,rec=null,chunks=[],stream=null,online=false,peers=new Map(),unsubs=[],myPresence=null,joinTok=0,limitT=null;
 
 var SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true,bg:false};
@@ -202,7 +214,7 @@ function spkOff(src){
 function log(t){var l=$("log");if(l.children.length===1&&l.firstChild.textContent==="Belum ada aktivitas.")l.innerHTML="";var li=document.createElement("li");li.textContent=new Date().toLocaleTimeString("id-ID")+" – "+t;l.insertBefore(li,l.firstChild);while(l.children.length>20)l.removeChild(l.lastChild)}
 function beep(f,d){if(!SET.bip)return;try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},d)}catch(e){}}
 function setCn(){try{hdr()}catch(e){}
-  var lock=$("pin").value.trim()?"🔒 ":"";
+  var lock=(reg?glocked():$("pin").value.trim())?"🔒 ":"";
   $("dot").className="dot"+(online?" on":"");
   $("cn").textContent=online?(lock+"Terhubung · "+peers.size+" perangkat di chanel"):(db?"Menyambung…":"Mode lokal (uji rekam & putar)");
   $("ptt").disabled=kicked||off;$("pcnt").textContent=String(peers.size).padStart(2,"0");$("sig").className="sig"+(online&&!off?" on":"");if(off)$("cn").textContent="Perangkat mati";
@@ -224,7 +236,7 @@ async function join(){
   if(off){st("⏻ Perangkat dimatikan");return}
   if(!db)return;
   const pv=$("pin").value.trim();
-  room=staf?"0_staf":ch+(pv?"_"+await hashPin(pv):"");
+  room=staf?"0_staf":reg?"reg_"+PROV[reg-1][0]:ch+(pv?"_"+await hashPin(pv):"");
   if(tok!==joinTok)return;
   const base=ref(db,"kanal/"+room),seen=new Set();
   try{
@@ -260,8 +272,8 @@ function cname(){return ctl.c_name&&typeof ctl.c_name.n==="string"?ctl.c_name.n.
 function hdr(){
   var h=$("hnm");if(!h)return;h.textContent=nm();
   var st=off?"Perangkat mati":(online?"Terhubung":"Menyambung…");
-  $("cnl").textContent=cname()?"📻 "+cname():"";
-  $("hsub").textContent=(staf?"STAF":"CH "+String(ch).padStart(2,"0"))+(cname()?" "+cname():"")+" · "+st+(modeOps()?" · Siaran":"");
+  $("cnl").textContent=reg?"🗺️ Regional · "+PROV[reg-1][1]:cname()?"📻 "+cname():"";
+  $("hsub").textContent=chLabel()+(!reg&&cname()?" "+cname():"")+" · "+st+(modeOps()?" · Siaran":"");
   var a=$("hav");a.innerHTML="";
   if(photo){var i=document.createElement("img");i.src=photo;a.appendChild(i)}else a.textContent="👤";
 }
@@ -277,7 +289,7 @@ var photo="";try{photo=localStorage.getItem("indovwt_ph")||""}catch(e){}
 function paintMe(){var l=$("avl"),o=l.querySelector("img");if(o)o.remove();$("avt").style.display=photo?"none":"";if(photo){var i=document.createElement("img");i.src=photo;l.appendChild(i)}}
 paintMe();
 $("pf").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=80;var x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,80,80);photo=c.toDataURL("image/jpeg",.55);try{localStorage.setItem("indovwt_ph",photo)}catch(e){}paintMe();announce()};im.src=rd.result};rd.readAsDataURL(f);this.value=""};$("pin").onchange=function(){join()};
-function role(id){return (ctl.c_op&&ctl.c_op.id===id)||ctl["c_opx_"+id]?"op":(ctl["c_mod_"+id]?"mod":"")}
+function role(id){return (ctl.c_op&&ctl.c_op.id===id)||ctl["c_opx_"+id]||(reg&&gop(id))?"op":(ctl["c_mod_"+id]?"mod":"")}
 var PERMS=[["appointOp","Pilih operator"],["revokeOp","Cabut operator"],["appointMod","Pilih moderator"],["revokeMod","Cabut moderator"],["mute","Bisukan anggota"],["kick","Keluarkan anggota"],["allow","Izinkan masuk"],["lock","Kunci/buka chanel"],["mode","Mode siaran"],["name","Ubah nama chanel"]],openP={};
 function can(id,k){
   if(mainOp(id))return true;
@@ -287,8 +299,9 @@ function can(id,k){
   return false;
 }
 function permObj(src){var p={};PERMS.forEach(function(x){p[x[0]]=src&&src[x[0]]?1:0});return p}
-function mainOp(id){return !!(ctl.c_op&&ctl.c_op.id===id)}
-function locked(){return !!ctl.c_lock}
+function roomOp(id){return !!(ctl.c_op&&ctl.c_op.id===id)}
+function mainOp(id){return !!(roomOp(id)||(reg&&gop(id)))}
+function locked(){return !!(ctl.c_lock||(reg&&glocked()))}
 function allowedIn(id){return !!role(id)||!!ctl["c_ok_"+id]}
 function modeOps(){return !!(ctl.c_mode&&ctl.c_mode.v==="ops")}
 function talkBlock(){
@@ -320,9 +333,13 @@ function btn2(t,f){var b=btn(t,function(){if(b.dataset.ok){f();return}b.dataset.
 function btn(t,f){var b=document.createElement("button");b.className="sm";b.textContent=t;b.onclick=f;return b}
 function render(){
   const r=role(me),ul=$("pl");$("stx").textContent=r?"★":"☆";
-  $("ro").textContent=staf?"🛡️ Chanel Staf (khusus operator & moderator)":r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
+  $("ro").textContent=staf?"🛡️ Chanel Staf (khusus operator & moderator)":reg?("🗺️ Chanel Regional "+PROV[reg-1][1]+(glocked()?" · 🔒 terkunci":"")+(r==="op"?" · ⭐ operator":r==="mod"?" · 🛡️ moderator":"")):r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
   $("ob").style.display=mainOp(me)?"none":"";$("oc").style.display=mainOp(me)?"none":"";$("ob").textContent=r==="op"?"Jadi operator utama":"Jadi operator";
   $("cnr").style.display=can(me,"name")?"flex":"none";
+  $("rg").textContent=reg?"↩ Keluar dari Chanel Regional":"🗺️ Chanel Regional (38 provinsi)";
+  $("rgs").style.display=reg?"":"none";if(reg)$("rgs").value=String(reg);
+  const rgl=$("rgl");rgl.style.display=gop(me)?"":"none";rgl.textContent=glocked()?"🔒 Semua chanel regional TERKUNCI (ketuk untuk buka)":"🔓 Kunci otomatis semua chanel regional";delete rgl.dataset.ok;
+  if(online&&roomOp(me)&&!gop(me)&&!gReg){gReg=1;gw("c_gop_"+me,{n:nm()})}
   if(document.activeElement!==$("cnm"))$("cnm").value=cname();
   const md=$("md");md.style.display=r&&can(me,"mode")?"":"none";
   md.textContent=modeOps()?"📡 Mode siaran: AKTIF (ketuk untuk matikan)":"📡 Mode siaran: nonaktif (ketuk untuk aktifkan)";
@@ -331,21 +348,22 @@ function render(){
   lk.textContent=locked()?"🔒 Chanel terkunci (ketuk untuk buka)":"🔓 Chanel terbuka (ketuk untuk kunci)";
   lk.onclick=function(){
     if(!can(me,"lock"))return;
+    if(reg&&glocked()){if(gop(me)){gw("c_glock",null);log("Semua chanel regional dibuka")}else st("🔒 Dikunci operator utama (semua chanel regional)");return}
     if(locked()){cw("c_lock",null);Object.keys(ctl).forEach(function(x){if(x.indexOf("c_ok_")===0)cw(x,null)});log("Chanel dibuka")}
     else{peers.forEach(function(pv,pk){var pid=pk.slice(2);if(pid!==me)cw("c_ok_"+pid,{t:Date.now()})});cw("c_lock",{t:Date.now()});log("Chanel dikunci")}
   };
   const sf=$("sf");sf.style.display=(staf||r)?"":"none";
   sf.textContent=staf?"↩ Keluar dari Chanel Staf":"🛡️ Masuk Chanel Staf (khusus operator & moderator)";
   sf.onclick=function(){
-    if(staf){staf=false;$("ch").textContent=String(ch).padStart(2,"0");join();return}
+    if(staf){staf=false;dispCh();join();return}
     if(!role(me))return;
-    stafRet=ch;staf=true;$("ch").textContent="ST";join();
+    stafRet=ch;reg=0;staf=true;dispCh();join();
   };
   ul.innerHTML="";$("pc").textContent="Pengguna di chanel ("+peers.size+")";
   peers.forEach(function(v,k){
     const id=k.slice(2),rl=role(id),li=document.createElement("li"),n=document.createElement("span");
     n.className="nm";n.textContent=((v&&v.n)||"Anonim")+(id===me?" (Anda)":"")+(ctl["c_mute_"+id]?" 🔇":"")+(locked()&&!allowedIn(id)?" 🔒":"");
-    const lc=document.createElement("span");lc.className="lc";lc.textContent=(staf?"STAF":"CH "+String(ch).padStart(2,"0"))+" · "+(staf?"Staf":rl==="op"?"Operator":rl==="mod"?"Moderator":"Anggota");
+    const lc=document.createElement("span");lc.className="lc";lc.textContent=chLabel()+" · "+(staf?"Staf":rl==="op"?"Operator":rl==="mod"?"Moderator":"Anggota");
     const bd=document.createElement("div");bd.className="bd";bd.appendChild(n);bd.appendChild(lc);
     const av=document.createElement("span");av.className="av";
     if(v&&typeof v.ph==="string"&&v.ph.indexOf("data:image/jpeg;base64,")===0&&v.ph.length<12000){const im=document.createElement("img");im.src=v.ph;av.appendChild(im)}else{av.textContent=((v&&v.n)||"A").charAt(0).toUpperCase()}
@@ -407,11 +425,15 @@ $("cnb").onclick=function(){
 $("ob").onclick=async function(){
   const c=$("oc").value.trim().toUpperCase();
   if(!c||!db||!online){st("Butuh koneksi dan kode operator");return}
-  if(await mh(c)===MASTER){cw("c_op",{id:me});log("Menjadi operator")}
+  if(await mh(c)===MASTER){if(!reg)cw("c_op",{id:me});gw("c_gop_"+me,{n:nm()});log("Menjadi operator utama")}
   else{st("Kode operator salah");log("Kode operator salah")}
   $("oc").value="";
 };
-function chg(d){staf=false;ch=Math.min(99,Math.max(1,ch+d));$("ch").textContent=String(ch).padStart(2,"0");join()}
+function chg(d){if(reg){reg=((reg-1+(d>0?1:-1)+PROV.length)%PROV.length)+1;lastReg=reg;dispCh();join();return}staf=false;ch=Math.min(99,Math.max(1,ch+d));$("ch").textContent=String(ch).padStart(2,"0");join()}
+(function(){var s=$("rgs");PROV.forEach(function(p,i){var o=document.createElement("option");o.value=String(i+1);o.textContent=String(i+1).padStart(2,"0")+" · "+p[1];s.appendChild(o)})})();
+$("rg").onclick=function(){stopScan();if(reg){reg=0}else{staf=false;reg=lastReg||1}dispCh();join()};
+$("rgs").onchange=function(){reg=+this.value||1;lastReg=reg;dispCh();join()};
+$("rgl").onclick=function(){var b=this;if(!gop(me))return;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Yakin? Ketuk lagi";setTimeout(function(){if(b.isConnected&&b.dataset.ok)render()},3000);return}delete b.dataset.ok;if(glocked()){gw("c_glock",null);log("Semua chanel regional dibuka")}else{gw("c_glock",{by:nm()});log("Semua chanel regional dikunci")}};
 $("up").onclick=function(){stopScan();chg(1)};$("dn").onclick=function(){stopScan();chg(-1)};
 
 var BGS=[["Bawaan",""],["Biru","#1d3557"],["Hijau","#2d6a4f"],["Ungu","#5a189a"],["Hitam","#111111"],["Senja","linear-gradient(135deg,#ff9a76,#c8102e)"],["Laut","linear-gradient(135deg,#2193b0,#6dd5ed)"]];
@@ -448,7 +470,7 @@ function keepOff(){
 document.addEventListener("visibilitychange",function(){if(SET.bg&&!off)keepOn()});
 document.addEventListener("pointerdown",function(){if(SET.bg&&!off&&ka&&ka.paused)keepOn()},{passive:true});
 function notifyIn(n){
-  try{if(SET.bg&&document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("IndoVWT – chanel "+String(ch).padStart(2,"0"),{body:n+" berbicara",tag:"vwt"})}catch(e){}
+  try{if(SET.bg&&document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("IndoVWT – "+chLabel(),{body:n+" berbicara",tag:"vwt"})}catch(e){}
 }
 function applySet(){
   var d=document.documentElement;
@@ -474,7 +496,7 @@ $("scn").onclick=function(){
   if(scanT){stopScan();st("Pindai dihentikan");return}
   if(off)return;
   st("🔍 Memindai chanel…");$("scn").classList.add("on");
-  scanT=setInterval(function(){if(peers.size>1){stopScan();st("📡 Ditemukan di chanel "+ch);return}chg(ch>=99?-98:1)},3000);
+  scanT=setInterval(function(){if(peers.size>1){stopScan();st("📡 Ditemukan di "+chLabel());return}chg(reg?1:(ch>=99?-98:1))},3000);
 };
 $("pw").onchange=function(){off=!this.checked;stopScan();keepOn();$("lcd").classList.toggle("off",off);join();if(!off)st("Siap.")};
 function b64(buf){var s="",u=new Uint8Array(buf);for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
@@ -563,6 +585,7 @@ setCn();
   }
   if(db){
     onValue(ref(db,".info/connected"),function(s){online=!!s.val();if(online)announce();setCn()});
+    watchG();
   }
   join();
 })();

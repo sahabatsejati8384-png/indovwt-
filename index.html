@@ -142,7 +142,9 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <button class="sm" id="sf" style="display:none;margin-top:8px"></button>
   <button class="sm" id="rg" style="margin-top:8px"></button>
   <select class="sm" id="rgs" style="display:none;margin-top:8px;width:100%"></select>
-  <button class="sm" id="rgl" style="display:none;margin-top:8px"></button>
+  <div id="rgx" style="display:none;margin-top:8px"><button class="sm" id="rgh" type="button"></button>
+  <div id="rgp" style="display:none"><div class="row" style="margin-top:8px"><button class="sm" id="rga">🔒 Kunci semua</button><button class="sm" id="rgb">🔓 Buka semua</button></div>
+  <ul class="pl" id="rgo" style="max-height:320px;overflow-y:auto;margin-top:8px"></ul></div></div>
   <div class="row" id="cnr" style="display:none;margin-top:8px"><input class="inp" id="cnm" placeholder="Nama chanel (kosong = hapus)" maxlength="20" autocomplete="off"><button class="sm" id="cnb">Simpan nama</button></div>
   <div class="sub" id="kc" style="margin:10px 0 0;display:none"></div>
   <ul class="pl" id="kl"></ul>
@@ -176,7 +178,25 @@ var reg=0,lastReg=1,G={},gReg=0;
 function dispCh(){$("ch").textContent=staf?"ST":reg?"R"+String(reg).padStart(2,"0"):String(ch).padStart(2,"0")}
 function chLabel(){return staf?"STAF":reg?"REG "+PROV[reg-1][1]:"CH "+String(ch).padStart(2,"0")}
 function gop(id){return !!G["c_gop_"+id]}
-function glocked(){return !!G.c_glock}
+function gAll(){return !!G.c_glock}
+function shut(i){const c=PROV[i-1][0];return gAll()?!G["c_gopen_"+c]:!!G["c_gshut_"+c]}
+function glocked(){return !!reg&&shut(reg)}
+function clearEx(){return Promise.all(Object.keys(G).filter(function(k){return G[k]&&(k.indexOf("c_gopen_")===0||k.indexOf("c_gshut_")===0)}).map(function(k){return gw(k,null)}))}
+function openLocal(i){remove(ref(db,"kanal/reg_"+PROV[i-1][0]+"/c_lock")).catch(function(){log("Kunci lokal "+PROV[i-1][1]+" gagal dibuka")})}
+async function setRegLock(i,lock){
+  if(!gop(me))return;
+  const k=(gAll()?"c_gopen_":"c_gshut_")+PROV[i-1][0],add=gAll()?!lock:lock;
+  if(!await gw(k,add?{by:nm()}:null))return;
+  if(!lock)openLocal(i);
+  log("Chanel "+PROV[i-1][1]+(lock?" dikunci":" dibuka"));
+}
+async function setAllLock(lock){
+  if(!gop(me))return;
+  if(!await gw("c_glock",lock?{by:nm()}:null))return;
+  await clearEx();
+  if(!lock)PROV.forEach(function(p,i){openLocal(i+1)});
+  log("Semua chanel regional "+(lock?"dikunci":"dibuka"));
+}
 function gw(k,v){if(!db||!online)return Promise.resolve(false);const r=ref(db,"kanal/reg_all/"+k);return (v?set(r,Object.assign({t:Date.now(),d:"c"},v)):remove(r)).then(function(){return true},function(e){log("Aksi gagal: "+((e&&e.code)||"ditolak server"));return false})}
 function gChg(){setCn();render()}
 function watchG(){try{const b=ref(db,"kanal/reg_all"),f=function(s){G[s.key]=s.val();gChg()};onChildAdded(b,f);onChildChanged(b,f);onChildRemoved(b,function(s){delete G[s.key];gChg()})}catch(e){}}
@@ -337,6 +357,11 @@ function ctlChg(){
 }
 function btn2(t,f){var b=btn(t,function(){if(b.dataset.ok){f();return}b.dataset.ok="1";b.textContent="Yakin? Ketuk lagi";setTimeout(function(){if(b.isConnected){delete b.dataset.ok;b.textContent=t}},3000)});return b}
 function btn(t,f){var b=document.createElement("button");b.className="sm";b.textContent=t;b.onclick=f;return b}
+function paintOpen(){
+  const x=$("rgx");x.style.display=gop(me)?"":"none";if(!gop(me))return;
+  let n=0;PROV.forEach(function(p,i){const l=shut(i+1),b=$("rgo").children[i].firstChild;if(l)n++;b.textContent=(l?"🔒 ":"🔓 ")+p[1]+(l?" · ketuk untuk buka":" · ketuk untuk kunci")});
+  $("rgh").textContent=($("rgp").style.display==="none"?"▸":"▾")+" Daftar provinsi ("+n+" terkunci)";
+}
 function render(){
   const r=role(me),ul=$("pl");$("stx").textContent=r?"★":"☆";
   $("ro").textContent=staf?"🛡️ Chanel Staf (khusus operator & moderator)":reg?("🗺️ Chanel Regional "+PROV[reg-1][1]+(glocked()?" · 🔒 terkunci":"")+(r==="op"?" · ⭐ operator":r==="mod"?" · 🛡️ moderator":"")):r==="op"?"⭐ Anda operator chanel ini":r==="mod"?"🛡️ Anda moderator":(ctl.c_op?"Chanel ini sudah punya operator":"Chanel ini belum punya operator");
@@ -344,7 +369,7 @@ function render(){
   $("cnr").style.display=can(me,"name")?"flex":"none";
   $("rg").textContent=reg?"↩ Keluar dari Chanel Regional":"🗺️ Chanel Regional (38 provinsi)";
   $("rgs").style.display=reg?"":"none";if(reg)$("rgs").value=String(reg);
-  const rgl=$("rgl");rgl.style.display="";rgl.style.opacity=gop(me)?"":".5";rgl.textContent=!gop(me)?(glocked()?"🔒 Semua chanel regional terkunci · khusus operator utama":"🔓 Kunci semua chanel regional · khusus operator utama"):glocked()?"🔒 Semua chanel regional TERKUNCI (ketuk untuk buka)":"🔓 Kunci otomatis semua chanel regional";delete rgl.dataset.ok;
+  paintOpen();
   if(online&&roomOp(me)&&!gop(me)&&!gReg){gReg=1;gw("c_gop_"+me,{n:nm()})}
   if(document.activeElement!==$("cnm"))$("cnm").value=cname();
   const md=$("md");md.style.display=r&&can(me,"mode")?"":"none";
@@ -354,7 +379,8 @@ function render(){
   lk.textContent=locked()?"🔒 Chanel terkunci (ketuk untuk buka)":"🔓 Chanel terbuka (ketuk untuk kunci)";
   lk.onclick=function(){
     if(!can(me,"lock"))return;
-    if(reg&&glocked()){if(gop(me)){gw("c_glock",null);log("Semua chanel regional dibuka")}else st("🔒 Dikunci operator utama (semua chanel regional)");return}
+    if(reg&&gop(me)){setRegLock(reg,!locked());return}
+    if(reg&&glocked()){st("🔒 Dikunci operator utama (semua chanel regional)");return}
     if(locked()){cw("c_lock",null);Object.keys(ctl).forEach(function(x){if(x.indexOf("c_ok_")===0)cw(x,null)});log("Chanel dibuka")}
     else{peers.forEach(function(pv,pk){var pid=pk.slice(2);if(pid!==me)cw("c_ok_"+pid,{t:Date.now()})});cw("c_lock",{t:Date.now()});log("Chanel dikunci")}
   };
@@ -438,8 +464,11 @@ $("ob").onclick=async function(){
 function chg(d){if(reg){reg=((reg-1+(d>0?1:-1)+PROV.length)%PROV.length)+1;lastReg=reg;dispCh();join();return}staf=false;ch=Math.min(99,Math.max(1,ch+d));$("ch").textContent=String(ch).padStart(2,"0");join()}
 (function(){var s=$("rgs");PROV.forEach(function(p,i){var o=document.createElement("option");o.value=String(i+1);o.textContent=String(i+1).padStart(2,"0")+" · "+p[1];s.appendChild(o)})})();
 $("rg").onclick=function(){stopScan();if(reg){reg=0}else{staf=false;reg=lastReg||1}dispCh();join()};
+PROV.forEach(function(p,i){const li=document.createElement("li"),b=btn(p[1],function(){setRegLock(i+1,!shut(i+1))});b.style.width="100%";li.appendChild(b);$("rgo").appendChild(li)});
+$("rgh").onclick=function(){$("rgp").style.display=$("rgp").style.display==="none"?"":"none";paintOpen()};
+function twice(id,f){const b=$(id),t=b.textContent;b.onclick=function(){if(b.dataset.ok){delete b.dataset.ok;b.textContent=t;f();return}b.dataset.ok="1";b.textContent="Yakin? Ketuk lagi";setTimeout(function(){delete b.dataset.ok;b.textContent=t},3000)}}
+twice("rga",function(){setAllLock(true)});twice("rgb",function(){setAllLock(false)});
 $("rgs").onchange=function(){reg=+this.value||1;lastReg=reg;dispCh();join()};
-$("rgl").onclick=function(){var b=this;if(!gop(me)){st("Masukkan kode operator di atas, lalu ketuk Jadi operator utama");return}if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Yakin? Ketuk lagi";setTimeout(function(){if(b.isConnected&&b.dataset.ok)render()},3000);return}delete b.dataset.ok;if(glocked()){gw("c_glock",null);log("Semua chanel regional dibuka")}else{gw("c_glock",{by:nm()});log("Semua chanel regional dikunci")}};
 $("up").onclick=function(){stopScan();chg(1)};$("dn").onclick=function(){stopScan();chg(-1)};
 
 var BGS=[["Bawaan",""],["Biru","#1d3557"],["Hijau","#2d6a4f"],["Ungu","#5a189a"],["Hitam","#111111"],["Senja","linear-gradient(135deg,#ff9a76,#c8102e)"],["Laut","linear-gradient(135deg,#2193b0,#6dd5ed)"]];

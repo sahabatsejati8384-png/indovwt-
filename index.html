@@ -180,7 +180,7 @@ function glocked(){return !!G.c_glock}
 function gw(k,v){if(!db||!online)return Promise.resolve(false);const r=ref(db,"kanal/reg_all/"+k);return (v?set(r,Object.assign({t:Date.now(),d:"c"},v)):remove(r)).then(function(){return true},function(e){log("Aksi gagal: "+((e&&e.code)||"ditolak server"));return false})}
 function gChg(){setCn();render()}
 function watchG(){try{const b=ref(db,"kanal/reg_all"),f=function(s){G[s.key]=s.val();gChg()};onChildAdded(b,f);onChildChanged(b,f);onChildRemoved(b,function(s){delete G[s.key];gChg()})}catch(e){}}
-let ch=1,room="1",ctl={},kicked=false,q=[],busy=false,last=null,rec=null,chunks=[],stream=null,online=false,peers=new Map(),unsubs=[],myPresence=null,joinTok=0,limitT=null;
+let srvOff=0,joinAt=0,ch=1,room="1",ctl={},kicked=false,q=[],busy=false,last=null,rec=null,chunks=[],stream=null,online=false,peers=new Map(),unsubs=[],myPresence=null,joinTok=0,limitT=null;
 
 var SET={vol:1,bip:true,vib:true,ptt:"hold",lim:30,th:"auto",lg:true,bg:false};
 try{Object.assign(SET,JSON.parse(localStorage.getItem("indovwt_set")||"{}"))}catch(e){}
@@ -244,7 +244,7 @@ async function join(){
   try{
     const snap=await get(base);
     if(tok!==joinTok)return;
-    const now=Date.now();
+    const now=Date.now();joinAt=now+srvOff;
     snap.forEach(function(c){
       seen.add(c.key);
       const v=c.val();
@@ -257,7 +257,9 @@ async function join(){
     if(k.indexOf("c_")===0){ctl[k]=v;ctlChg();return}
     if(k.indexOf("p_")===0){peers.set(k,v);setCn();render();return}
     if(seen.has(k)||!v||v.f===me)return;
-    seen.add(k);incoming(s);
+    seen.add(k);
+    if(v.d&&v.d!=="c"&&v.d!=="p"&&(!v.t||Date.now()+srvOff-v.t>20000))return;
+    incoming(s);
   }));
   unsubs.push(onChildChanged(base,function(s){
     const k=s.key,v=s.val();
@@ -311,6 +313,7 @@ function talkBlock(){
   if(kicked)return"⛔ Anda dikeluarkan dari chanel ini";
   if(locked()&&!allowedIn(me))return"🔒 Chanel dikunci operator. Tunggu diizinkan";
   if(ctl["c_mute_"+me])return"🔇 Anda dibisukan oleh operator";
+  if(!rec&&busy&&Date.now()-inT<12000)return"📢 Ada yang sedang bicara, tunggu sebentar";
   if(modeOps()&&!role(me))return"📡 Mode siaran: hanya operator/moderator yang bisa bicara";
   return"";
 }
@@ -509,10 +512,10 @@ function play(b64s,mime,r,fq){
   a.onended=function(){lastEndT=Date.now();if(!fq||!q.length)beep(1200,90);st("Siap.");spkOff("in");if(r)remove(r).catch(function(){});if(fq){busy=false;next()}};
   a.play().catch(function(){st("Ketuk layar, lalu tekan Ulang.");spkOff("in");if(r)remove(r).catch(function(){});if(fq)busy=false});
 }
-var lastF=null,lastEndT=0;
+var lastF=null,lastEndT=0,inT=0;
 function next(){
   if(busy||!q.length)return;
-  busy=true;
+  busy=true;inT=Date.now();
   const s=q.shift(),v=s.val();
   const pr=peers.get("p_"+v.f);
   last={b:v.d,m:v.m||"audio/webm",n:v.n||"Anonim",ph:pr&&pr.ph};$("rp").disabled=false;
@@ -542,7 +545,7 @@ async function send(blob){
   }catch(e){log("Gagal mengirim")}
   st("Siap.");
 }
-var talking=false,segT=null,SEG=8;
+var talking=false,segT=null,SEG=5;
 function newSeg(mt){
   var r=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:12000}:{audioBitsPerSecond:12000}),ck=[];
   r.ondataavailable=function(e){if(e.data.size)ck.push(e.data)};
@@ -587,6 +590,7 @@ setCn();
     }catch(e){db=null;setCn();st("Login Firebase gagal ("+((e&&e.code)||"error")+")");log("Login anonim gagal: "+((e&&e.code)||(e&&e.message)||"error"))}
   }
   if(db){
+    onValue(ref(db,".info/serverTimeOffset"),function(s){srvOff=Number(s.val())||0});
     onValue(ref(db,".info/connected"),function(s){online=!!s.val();if(online)announce();setCn()});
     watchG();
   }

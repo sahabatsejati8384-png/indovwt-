@@ -106,6 +106,7 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
   <div class="ctl"><button class="kb" id="scn">Scan</button><div class="dp"><button class="kb ar" id="up" aria-label="Chanel naik">▲</button><button class="kb ar" id="dn" aria-label="Chanel turun">▼</button></div><button class="kb" id="spb">Set</button></div>
   <button id="ptt" disabled>PTT</button>
   <button class="lnk" id="rp" disabled style="color:#ccc;display:block;margin:8px auto 0">↺ Ulang pesan terakhir</button>
+  <button class="sm" id="wa" type="button" style="display:none;margin:10px auto 0;background:#128c4a;border-color:#25d366;color:#fff">📲 Bagikan chanel ke WhatsApp</button>
 </div>
 
 <div id="setbox" style="display:none;width:100%;max-width:380px">
@@ -241,7 +242,7 @@ function setCn(){try{hdr()}catch(e){}
   var lock=(reg?glocked():$("pin").value.trim())?"🔒 ":"";
   $("dot").className="dot"+(online?" on":"");
   $("cn").textContent=online?(lock+"Terhubung · "+peers.size+" perangkat di chanel"):(db?"Menyambung…":"Mode lokal (uji rekam & putar)");
-  $("ptt").disabled=kicked||off;$("pcnt").textContent=String(peers.size).padStart(2,"0");$("sig").className="sig"+(online&&!off?" on":"");if(off)$("cn").textContent="Perangkat mati";
+  $("wa").style.display=(online&&!off&&!staf)?"block":"none";$("ptt").disabled=kicked||off;$("pcnt").textContent=String(peers.size).padStart(2,"0");$("sig").className="sig"+(online&&!off?" on":"");if(off)$("cn").textContent="Perangkat mati";
 }
 
 function announce(){
@@ -313,7 +314,7 @@ $("nm").onchange=function(){sv();announce();hdr()};
 $("pnh").onclick=function(){var b=$("pnb"),h=b.style.display==="none";b.style.display=h?"":"none";$("pnc").textContent=h?"▾":"▸"};
 function setUL(o){$("pl").style.display=o?"":"none";$("phc").textContent=o?"▾":"▸"}
 $("phd").onclick=function(){setUL($("pl").style.display==="none")};
-$("usrb").onclick=function(){var h=$("pl").style.display==="none";setUL(h);if(h)$("pnl").scrollIntoView({behavior:"smooth",block:"center"})};
+$("usrb").onclick=function(){setUL(true);$("pnl").scrollIntoView({behavior:"smooth",block:"center"})};
 var photo="";try{photo=localStorage.getItem("indovwt_ph")||""}catch(e){}
 function paintMe(){var l=$("avl"),o=l.querySelector("img");if(o)o.remove();$("avt").style.display=photo?"none":"";if(photo){var i=document.createElement("img");i.src=photo;l.appendChild(i)}}
 paintMe();
@@ -417,7 +418,7 @@ function render(){
       if(rl!=="op"&&can(me,"appointOp"))ac.appendChild(btn2("Jadi operator",function(){
         cw("c_opx_"+id,{t:Date.now(),n:nmv,p:permObj(null)});
         if(rl)cw("c_mod_"+id,null);
-        if(mainOp(me))openP[id]=1;
+        
         log("Menjadikan "+nmv+" operator");
       }));
       if(rl==="op"&&can(me,"revokeOp"))ac.appendChild(btn2("Cabut operator",function(){
@@ -425,10 +426,9 @@ function render(){
       }));
       if(rl==="op"&&mainOp(me))ac.appendChild(btn(openP[id]?"▴ Hak":"⚙ Hak",function(){if(openP[id])delete openP[id];else openP[id]=1;render()}));
       if(ac.children.length){
-        const tg=btn(openA[id]?"▴ Tutup":"⚙ Kelola",function(){if(openA[id])delete openA[id];else openA[id]=1;render()});
-        tg.style.cssText="align-self:flex-start;margin-top:6px";const tgc=tg.onclick;tg.onclick=function(e){e.stopPropagation();tgc()};bd.appendChild(tg);
-        ac.onclick=function(e){e.stopPropagation()};ac.style.marginTop="6px";
-        if(openA[id])bd.appendChild(ac);
+        const tg=btn(openA[id]?"▴ Tutup":"⚙ Kelola",function(e){e.stopPropagation();if(openA[id])delete openA[id];else openA[id]=1;render()});
+        tg.style.cssText="align-self:flex-start;margin-top:6px";bd.appendChild(tg);
+        if(openA[id])li.appendChild(ac);
       }
       if(rl==="op"&&mainOp(me)&&openP[id]&&openA[id]){
         const pf=document.createElement("div"),cur=ctl["c_opx_"+id]||{},base=cur.p&&typeof cur.p==="object"?cur.p:permObj({appointMod:1,revokeMod:1,mute:1,kick:1,allow:1,lock:1,mode:1,name:1});
@@ -633,8 +633,14 @@ setCn();
     onValue(ref(db,".info/connected"),function(s){online=!!s.val();if(online)announce();setCn()});
     watchG();
   }
+  try{var qp=new URLSearchParams(location.search),rq=parseInt(qp.get("reg"),10),cq=parseInt(qp.get("ch"),10),pq=qp.get("pin");
+    if(rq>=1&&rq<=PROV.length){reg=rq;lastReg=rq}
+    else if(cq>=1&&cq<=99){ch=cq;if(pq)$("pin").value=pq.slice(0,12)}
+    dispCh()}catch(e){}
   join();
 })();
+function shareUrl(){var b=location.href.split("#")[0].split("?")[0],p=reg?"reg="+reg:"ch="+ch,pn=$("pin").value.trim();if(!reg&&pn)p+="&pin="+encodeURIComponent(pn);return b+"?"+p}
+$("wa").onclick=function(){if(staf)return;var t="Yuk gabung ke "+chLabel()+" di IndoVWT:\n"+shareUrl();window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener")};
 </script>
 </body>
 </html>

@@ -41,9 +41,12 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
 .wave i{width:4px;height:6px;border-radius:2px;background:#7dff94;animation:wv .8s ease-in-out infinite}
 .wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}
 @keyframes wv{0%,100%{height:6px}50%{height:22px}}
-.panel{background:rgba(255,255,255,.035);border:1px solid rgba(201,162,74,.28);border-radius:18px;padding:8px}
-.phd{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--g1);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;padding:2px 4px 8px}
-.panel .pl{margin:0;max-height:300px;min-height:100px;overflow:auto;font-size:14px}
+.panel{position:fixed;inset:0;z-index:98;display:none;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(5,5,8,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.panel.on{display:flex}
+.psheet{width:100%;max-width:380px;max-height:min(80vh,640px);display:flex;flex-direction:column;background:linear-gradient(#18171b,#0b0b0d);border:1px solid rgba(201,162,74,.55);border-radius:22px;padding:10px;box-shadow:0 22px 50px rgba(0,0,0,.65);animation:pop .22s ease-out}
+.usr{background:none;border:0;color:inherit;font:inherit;text-shadow:inherit;padding:4px 6px;margin:-4px -6px;cursor:pointer;border-radius:10px}.usr:active{background:rgba(125,255,208,.15)}
+.phd{flex:none;width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--g1);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;padding:2px 4px 8px}
+.panel .pl{margin:0;flex:1 1 auto;min-height:0;max-height:none;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;font-size:14px}
 .panel .pl li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:8px 10px;margin-bottom:6px;color:#f6ecd0}
 .panel .pl .av{width:52px;height:52px;border-radius:50%;border:2px solid var(--g2);background:#2b2616;color:var(--g1);font-size:22px;font-weight:700;position:relative;overflow:visible;cursor:pointer;box-shadow:0 0 10px rgba(201,162,74,.25)}
 .panel .pl .av img{border-radius:50%}
@@ -93,10 +96,10 @@ h1{margin:4px 0 0;font-size:22px;letter-spacing:.5px}
 <div class="top"><div class="who"><span class="hav" id="hav">👤</span><div style="min-width:0"><span class="hn" id="hnm">Anonim</span><span class="hs2" id="hsub">IndoVWT</span></div></div><label class="tg" title="Daya"><input type="checkbox" id="pw" checked><span></span></label></div>
 <div class="dev">
   <div class="spk" id="spk"><span class="sav" id="spkav">🎙</span><div class="sbd"><span class="snm" id="spkn">Belum ada yang berbicara</span><span class="slc" id="spkl">Sedang berbicara</span></div><span class="wave"><i></i><i></i><i></i><i></i></span></div>
-  <div class="panel"><button class="phd" id="phd" type="button"><span id="pc">Pengguna di chanel (0)</span><span id="phc">▾</span></button><ul class="pl" id="pl"></ul></div>
+  <div class="panel" id="pnl"><div class="psheet"><button class="phd" id="phd" type="button"><span id="pc">Pengguna di chanel (0)</span><span id="phc">✕</span></button><ul class="pl" id="pl"></ul></div></div>
   <div class="lcd mini" id="lcd">
     <div class="lr"><span id="stx">☆</span><span class="sig" id="sig"><i></i><i></i><i></i><i></i></span></div>
-    <div class="lr" style="align-items:flex-end"><div><span class="chl">CH</span><span class="chn" id="ch">01</span></div><div class="usr">👤 <b id="pcnt">00</b></div></div>
+    <div class="lr" style="align-items:flex-end"><div><span class="chl">CH</span><span class="chn" id="ch">01</span></div><button class="usr" id="usrb" type="button" aria-label="Lihat daftar pengguna">👤 <b id="pcnt">00</b></button></div>
     <div class="lt" id="cnl" style="font-weight:700"></div>
     <div class="lt" id="st">Siap.</div>
     <div class="lt"><span class="dot" id="dot"></span><span id="cn">Menghubungkan…</span></div>
@@ -309,7 +312,11 @@ $("hav").onclick=function(){showPhoto(nm(),photo,"Anda")};
 $("spk").onclick=function(){if(spkSrc)showPhoto(spkNm,spkPh,"Sedang berbicara")};
 $("nm").onchange=function(){sv();announce();hdr()};
 $("pnh").onclick=function(){var b=$("pnb"),h=b.style.display==="none";b.style.display=h?"":"none";$("pnc").textContent=h?"▾":"▸"};
-$("phd").onclick=function(){var l=$("pl"),h=l.style.display==="none";l.style.display=h?"":"none";$("phc").textContent=h?"▾":"▸"};
+function openUL(o){$("pnl").classList.toggle("on",o);document.body.style.overflow=o?"hidden":"";if(o)$("pl").scrollTop=0}
+$("usrb").onclick=function(){openUL(true)};
+$("phd").onclick=function(){openUL(false)};
+$("pnl").onclick=function(e){if(e.target===this)openUL(false)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")openUL(false)});
 var photo="";try{photo=localStorage.getItem("indovwt_ph")||""}catch(e){}
 function paintMe(){var l=$("avl"),o=l.querySelector("img");if(o)o.remove();$("avt").style.display=photo?"none":"";if(photo){var i=document.createElement("img");i.src=photo;l.appendChild(i)}}
 paintMe();
